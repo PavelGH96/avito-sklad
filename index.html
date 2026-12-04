@@ -247,6 +247,29 @@ textarea.inp{min-height:70px;resize:vertical}
 .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--ink3);line-height:1;padding:4px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}
+.toast button{background:none;border:0;color:var(--moon);font-weight:800;cursor:pointer;padding:0}
+.sync.wait{background:#6C8EF0}
+.qbar{margin:12px 28px 0;padding:9px 14px;border-radius:10px;background:var(--blueSoft);color:var(--blue);font-weight:600;font-size:13.5px;display:none}
+.qbar.show{display:block}
+@media(max-width:760px){.qbar{margin:10px 12px 0}}
+.mem .own{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accentSoft);padding:1px 7px;border-radius:20px;margin-left:6px}
+.pdeals{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.pdg{border:1px solid var(--line,#E6E4EF);border-radius:10px;background:var(--soft);overflow:hidden}
+.pdg summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;user-select:none}
+.pdg summary::-webkit-details-marker{display:none}
+.pdg summary::before{content:'';flex:0 0 auto;width:6px;height:6px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.pdg[open] summary::before{transform:rotate(45deg)}
+.pd-sec{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pdg summary b{background:var(--card,#fff);border-radius:20px;padding:0 8px;font-size:12px}
+.pdg .pdg-sum{margin-left:auto;font-weight:500;font-size:12.5px}
+.pdr{display:flex;align-items:center;gap:6px;padding:7px 12px;border-top:1px solid var(--line,#E6E4EF);font-size:13px}
+.pdr-m{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:var(--ink);text-decoration:none}
+.pdr-m:hover .pdr-b b{text-decoration:underline}
+.pdr-d{flex:0 0 58px;font-size:12px}
+.pdr-b{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pdr-s{white-space:nowrap;font-weight:600}
+.bshops{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .hist{font-size:12.5px;color:var(--ink2);max-height:110px;overflow:auto;background:var(--soft);border-radius:9px;padding:8px 10px}
 .loading{padding:60px;text-align:center;color:var(--ink3)}
 .userbtn{background:var(--night2);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-weight:800;cursor:pointer;flex:none;margin-left:8px}
@@ -431,6 +454,11 @@ a.shb{text-decoration:none}a.shb:hover{background:color-mix(in srgb,var(--c) 20%
 .listings{display:flex;gap:5px;flex-wrap:wrap}
 .lst{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;margin-bottom:8px}
 .lst .nm{grid-column:1/-1;margin-bottom:-2px}
+.xchk{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px}.xchk label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.lst2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:-2px}
+.lst2 .inp{padding:7px 10px;font-size:13.5px}
+.atbl td{font-size:14px}.atbl tr.off td{opacity:.6}.atbl th .sh{font-size:11px}
+.rw[data-edit]{cursor:pointer}
 .shoprow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rowline)}
 .shoprow input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
 
@@ -557,6 +585,7 @@ html[data-theme=dark] .bnav{background:var(--card);border-top-color:var(--line)}
   </div>
 </header>
 <div class="banner" id="banner"></div>
+<div class="qbar" id="qbar"></div>
 <div class="updbar" id="updbar"></div>
 <main id="main"><div class="loading">Загружаю данные…</div></main>
 <nav class="bnav" id="bnav"></nav>
@@ -565,8 +594,8 @@ html[data-theme=dark] .bnav{background:var(--card);border-top-color:var(--line)}
 
 <script>
 /* ---------- constants ---------- */
-const APP_VERSION = '3.2';   // keep in sync with version.json
-const APP_DATE = '21.11.2026';
+const APP_VERSION = '3.6';   // keep in sync with version.json
+const APP_DATE = '03.12.2026';
 const CATS = [
   {id:'mattress', name:'Матрас', ico:'🛏️'},
   {id:'topper', name:'Топпер', ico:'🧽'},
@@ -602,7 +631,9 @@ const cat = id => CATS.find(c=>c.id===id) || CATS[CATS.length-1];
 const dsn = id => (DSTAT.find(s=>s.id===id)||DSTAT[0]).n;
 const safeUrl = u => { u = String(u||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; };
 const phoneDigits = p => String(p||'').replace(/\D/g,'');
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function toast(t, act){ const el=$('#toast'); el.textContent=t; el.classList.toggle('act', !!act);
+  if(act){ const b=document.createElement('button'); b.textContent=act.label; b.onclick=()=>{ el.classList.remove('show','act'); act.fn(); }; el.appendChild(b); }
+  el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show','act'), act?6000:1800); }
 function banner(t){ const b=$('#banner'); if(t){ b.textContent=t; b.classList.add('show'); } else b.classList.remove('show'); }
 async function copy(t, msg){ try{ await navigator.clipboard.writeText(t); toast(msg||'Скопировано'); }catch(e){ toast('Не удалось скопировать'); } }
 
@@ -628,52 +659,221 @@ function stockOf(p){
 const SB_URL='https://tribgnfjiiwmiktzjeyy.supabase.co';
 const SB_KEY='sb_publishable_c4EdjWTFqVhoAGCiX7LMIA_P6PZSbLu';
 const CACHE='avito-sklad-cache-v1';
+const QKEY='avito-sklad-queue-v1';
+const BUCKET='sklad-photos';
 let sb=null, me=null, chan=null;
 // kind -> [state key, table]
-const KINDS = {p:['products','sklad_products'], d:['deals','sklad_deals'], s:['shops','sklad_shops'], w:['waits','sklad_waitlist'], t:['tpls','sklad_templates'], e:['exps','sklad_expenses']};
+const KINDS = {p:['products','sklad_products'], d:['deals','sklad_deals'], s:['shops','sklad_shops'], w:['waits','sklad_waitlist'], t:['tpls','sklad_templates'], e:['exps','sklad_expenses'], m:['moves','sklad_moves']};
 const TBL = Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v[1]]));
-function saveCache(){ try{ const o={email:me&&me.email}; for(const [k,[key]] of Object.entries(KINDS)) o[key]=S[key]; localStorage.setItem(CACHE, JSON.stringify(o)); }catch(e){} }
-function loadCache(email){ try{ const d=JSON.parse(localStorage.getItem(CACHE)||'{}'); if(d.email===email){ for(const [k,[key]] of Object.entries(KINDS)) S[key]=d[key]||[]; return true; } }catch(e){} return false; }
+const OPTIONAL = ['m'];              // tables that appear after migration.sql; the app works without them
+const SOFT = ['p','d','w','e'];      // these go to the trash instead of being deleted forever
+S.moves = []; S.movesOk = false; S.isOwner = false;
+S.bin = Object.fromEntries(SOFT.map(k=>[k,[]]));
+// ids come from uid(); an id with quotes or brackets is rejected so it can never break out of onclick="…('id')"
+const SAFE_ID = /^[^'"\\<>&\s`]{1,100}$/;
+const okRow = r => !!r && SAFE_ID.test(String(r.id));
+const tablesOn = () => Object.keys(KINDS).filter(k=>!OPTIONAL.includes(k) || (k==='m' && S.movesOk));
+
+const isDataUrl = u => String(u||'').startsWith('data:');
+const stripPhotos = a => (a||[]).map(x=> isDataUrl(x.photo) ? {...x, photo:''} : x);
+function saveCache(){
+  const o={email:me&&me.email, movesOk:S.movesOk, bin:S.bin};
+  for(const [k,[key]] of Object.entries(KINDS)) o[key]=S[key];
+  try{ localStorage.setItem(CACHE, JSON.stringify(o)); }
+  catch(e){ // storage full (old inline photos) — keep everything except the pictures
+    try{ o.products=stripPhotos(o.products); o.bin={...o.bin, p:stripPhotos(o.bin.p)}; localStorage.setItem(CACHE, JSON.stringify(o)); }catch(e2){} }
+}
+function loadCache(email){ try{ const d=JSON.parse(localStorage.getItem(CACHE)||'{}'); if(d.email===email){
+  for(const [k,[key]] of Object.entries(KINDS)) S[key]=d[key]||[];
+  S.movesOk=!!d.movesOk; for(const k of SOFT) S.bin[k]=(d.bin&&d.bin[k])||[];
+  applyQueueLocal(); return true; } }catch(e){} return false; }
 function clean(o){ const r={...o}; delete r.id; return JSON.parse(JSON.stringify(r)); }
 function arrOf(kind){ return S[KINDS[kind][0]]; }
-function putLocal(kind,obj){ const a=arrOf(kind); const i=a.findIndex(x=>x.id===obj.id); if(i>=0) a[i]=obj; else a.push(obj); }
-function dropLocal(kind,id){ const key=KINDS[kind][0]; S[key]=S[key].filter(x=>x.id!==id); }
+function findAny(kind,id){ return arrOf(kind).find(x=>x.id===id) || (S.bin[kind]||[]).find(x=>x.id===id); }
+const prodAny = id => findAny('p', id);     // product even if it is in the trash
+function putLocal(kind,obj){
+  if(!okRow(obj)) return;
+  const a=arrOf(kind), i=a.findIndex(x=>x.id===obj.id), bin=S.bin[kind];
+  if(bin) S.bin[kind]=bin.filter(x=>x.id!==obj.id);
+  if(obj.deleted && bin){ if(i>=0) a.splice(i,1); S.bin[kind].push(obj); }
+  else if(i>=0) a[i]=obj; else a.push(obj);
+}
+function dropLocal(kind,id){ const key=KINDS[kind][0]; S[key]=S[key].filter(x=>x.id!==id); if(S.bin[kind]) S.bin[kind]=S.bin[kind].filter(x=>x.id!==id); }
+
+/* ---------- offline queue: changes wait here until the internet is back ---------- */
+let Q = [];
+function loadQueue(){ try{ const d=JSON.parse(localStorage.getItem(QKEY)||'{}'); Q = (me && d.email===me.email && Array.isArray(d.items)) ? d.items : []; }catch(e){ Q=[]; } }
+function saveQueue(){ try{ localStorage.setItem(QKEY, JSON.stringify({email:me&&me.email, items:Q})); }catch(e){} syncUi(); }
+function enqueue(op, kind, id, obj){ Q = Q.filter(x=>!(x.kind===kind && x.id===id)); Q.push({op, kind, id, obj, at:Date.now()}); saveQueue(); }
+const pending = (kind,id) => Q.some(x=>x.kind===kind && x.id===id);
+function applyQueueLocal(){ for(const x of Q){ if(x.op==='del') dropLocal(x.kind,x.id); else putLocal(x.kind,x.obj); } }
+const isNetErr = e => !navigator.onLine || /failed to fetch|networkerror|network request|load failed|fetch failed|timed? ?out|aborted/i.test(String((e&&(e.message||e.details))||e||''));
+async function callSafe(fn){ try{ return await fn(); }catch(e){ return e || new Error('error'); } }
+const sendOp = async x => (x.op==='del' ? await sb.from(TBL[x.kind]).delete().eq('id', x.id) : await sb.from(TBL[x.kind]).upsert({id:x.id, data:clean(x.obj)})).error;
+let flushing=false;
+async function flushQueue(){
+  if(flushing || !Q.length || !sb || !me || !navigator.onLine) return;
+  flushing=true; let sent=0, failed=0;
+  try{
+    while(Q.length){
+      const x=Q[0];
+      const err = await callSafe(()=>sendOp(x));
+      if(err && isNetErr(err)) break;          // still offline — try later
+      Q.shift(); saveQueue();
+      if(err){ failed++; console.warn('Сервер не принял изменение', x, err); } else sent++;
+    }
+  } finally { flushing=false; }
+  if(sent) toast(`Отправлено изменений: ${sent}`);
+  if(failed){ toast(`${failed} ${plural(failed,'изменение','изменения','изменений')} сервер не принял — данные обновлены`); loadAll().then(render).catch(()=>{}); }
+}
+function syncUi(){
+  const n=Q.length;
+  document.querySelectorAll('#syncdot,#syncdot2').forEach(d=>{ d.classList.toggle('wait', n>0); d.title = n ? `Ждут отправки: ${n}` : 'Синхронизация'; });
+  const b=$('#qbar'); if(!b) return;
+  b.textContent = n ? `⏳ ${n} ${plural(n,'изменение ждёт','изменения ждут','изменений ждут')} отправки — ${navigator.onLine?'отправляю…':'отправлю, когда появится интернет'}` : '';
+  b.classList.toggle('show', n>0);
+}
 
 async function writeDoc(kind, obj){
-  const prev = arrOf(kind).find(x=>x.id===obj.id);
+  const prev = findAny(kind, obj.id);
   putLocal(kind,obj); saveCache(); render();
-  const { error } = await sb.from(TBL[kind]).upsert({id:obj.id, data:clean(obj)});
-  if(error){ if(prev) putLocal(kind,prev); else dropLocal(kind,obj.id); saveCache(); render(); handleWriteErr(error); throw error; }
+  if(!navigator.onLine || !sb || pending(kind,obj.id)){ enqueue('up',kind,obj.id,obj); flushQueue(); return; }
+  const err = await callSafe(async()=>(await sb.from(TBL[kind]).upsert({id:obj.id, data:clean(obj)})).error);
+  if(!err) return;
+  if(isNetErr(err)){ enqueue('up',kind,obj.id,obj); toast('Нет связи — отправлю, когда появится интернет'); return; }
+  if(prev) putLocal(kind,prev); else dropLocal(kind,obj.id); saveCache(); render(); handleWriteErr(err); throw err;
 }
 async function removeDoc(kind, id){
-  const prev = arrOf(kind).find(x=>x.id===id);
+  const prev = findAny(kind,id);
   dropLocal(kind,id); saveCache(); render();
-  const { error } = await sb.from(TBL[kind]).delete().eq('id', id);
-  if(error){ if(prev) putLocal(kind,prev); saveCache(); render(); handleWriteErr(error); throw error; }
+  if(!navigator.onLine || !sb || pending(kind,id)){ enqueue('del',kind,id); flushQueue(); return; }
+  const err = await callSafe(async()=>(await sb.from(TBL[kind]).delete().eq('id', id)).error);
+  if(!err) return;
+  if(isNetErr(err)){ enqueue('del',kind,id); return; }
+  if(prev) putLocal(kind,prev); saveCache(); render(); handleWriteErr(err); throw err;
 }
-function handleWriteErr(e){
-  console.warn(e);
-  if(!navigator.onLine) toast('Нет интернета — изменение не сохранено');
-  else toast('Не удалось сохранить: '+(e.message||'ошибка'));
-}
+function handleWriteErr(e){ console.warn(e); toast('Не удалось сохранить: '+(e.message||'ошибка')); }
 
+// Supabase returns at most 1000 rows per request — read the table page by page
+async function fetchAll(table){
+  const out=[]; let total=null;
+  for(;;){
+    const { data, error, count } = await sb.from(table).select('id,data', total===null?{count:'exact'}:{}).order('id').range(out.length, out.length+999);
+    if(error) throw error;
+    if(total===null) total = count ?? Infinity;
+    out.push(...data);
+    if(!data.length || out.length>=total) break;
+  }
+  return out;
+}
+const missingTable = e => /42P01|PGRST205|does not exist|could not find the table/i.test(String(e&&e.code||'')+' '+String(e&&e.message||''));
 async function loadAll(){
   const ks = Object.keys(KINDS);
-  const res = await Promise.all(ks.map(k=>sb.from(TBL[k]).select('id,data')));
-  const bad = res.find(r=>r.error); if(bad) throw bad.error;
-  ks.forEach((k,i)=>{ S[KINDS[k][0]] = res[i].data.map(r=>({...r.data, id:r.id})); });
-  saveCache();
+  const res = await Promise.all(ks.map(k=>fetchAll(TBL[k]).then(rows=>({rows}), error=>({error}))));
+  let movesOk = true;
+  ks.forEach((k,i)=>{ const e=res[i].error; if(!e) return; if(OPTIONAL.includes(k) && missingTable(e)){ movesOk=false; return; } throw e; });
+  ks.forEach((k,i)=>{ if(res[i].error) return; S[KINDS[k][0]]=[]; if(S.bin[k]) S.bin[k]=[]; for(const r of res[i].rows) putLocal(k, {...r.data, id:r.id}); });
+  const was = S.movesOk; S.movesOk = movesOk; if(!movesOk) S.moves=[];
+  applyQueueLocal(); saveCache();
+  if(movesOk && !was && chan) subscribe();
 }
 function subscribe(){
   if(chan) sb.removeChannel(chan);
   const on = kind => payload => {
-    if(payload.eventType==='DELETE'){ dropLocal(kind, payload.old.id); }
-    else { const r=payload.new; putLocal(kind, {...r.data, id:r.id}); }
+    const id = payload.eventType==='DELETE' ? payload.old?.id : payload.new?.id;
+    if(!id || pending(kind,id)) return;            // our unsent change is newer
+    if(payload.eventType==='DELETE') dropLocal(kind, id); else putLocal(kind, {...payload.new.data, id});
     saveCache(); render();
   };
   chan = sb.channel('sklad');
-  for(const k of Object.keys(KINDS)) chan.on('postgres_changes',{event:'*',schema:'public',table:TBL[k]}, on(k));
-  chan.subscribe(st=>{ const dot=$('#syncdot'); if(dot) dot.classList.toggle('off', st!=='SUBSCRIBED'); });
+  for(const k of tablesOn()) chan.on('postgres_changes',{event:'*',schema:'public',table:TBL[k]}, on(k));
+  chan.subscribe(st=>{ const dot=$('#syncdot'); if(dot) dot.classList.toggle('off', st!=='SUBSCRIBED'); if(st==='SUBSCRIBED') flushQueue(); });
+}
+
+/* ---------- photos: Supabase Storage instead of base64 inside the database ---------- */
+let storageOk = true, migrating = false;
+async function uploadPhoto(pid, dataUrl){
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = `${pid}/${uid()}.jpg`;
+  const { error } = await sb.storage.from(BUCKET).upload(path, blob, {contentType:'image/jpeg', cacheControl:'31536000', upsert:false});
+  if(error) throw error;
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function photoPath(u){ const m=String(u||'').match(/\/storage\/v1\/object\/public\/sklad-photos\/([^?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+async function deletePhotoFile(u){ const p=photoPath(u); if(!p || !navigator.onLine) return; try{ await sb.storage.from(BUCKET).remove([p]); }catch(e){} }
+// old photos saved as base64 are moved to the storage in the background, one by one
+async function migratePhotos(){
+  if(migrating || !storageOk || !navigator.onLine) return;
+  const todo = [...S.products, ...S.bin.p].filter(p=>isDataUrl(p.photo)).map(p=>p.id);
+  if(!todo.length) return;
+  migrating=true; let n=0;
+  try{ for(const id of todo){
+    const cur = prodAny(id); if(!cur || !isDataUrl(cur.photo)) continue;
+    let url; try{ url = await uploadPhoto(id, cur.photo); }
+    catch(e){ if(!isNetErr(e)){ storageOk=false; console.warn('Хранилище фото недоступно — выполните migration.sql', e); } break; }
+    const latest = prodAny(id);
+    if(!latest || latest.photo!==cur.photo){ deletePhotoFile(url); continue; }
+    try{ await writeDoc('p', {...latest, photo:url}); n++; }catch(e){ break; }
+  } } finally { migrating=false; }
+  if(n) toast(`Фото перенесены в хранилище: ${n}`);
+}
+
+/* ---------- stock movement history (own table, no 40-entry limit) ---------- */
+function historyOf(p){
+  if(!p) return [];
+  if(S.movesOk){ const ms=S.moves.filter(m=>m.productId===p.id).sort((a,b)=>(a.created||0)-(b.created||0)); return ms.length ? ms : (p.history||[]); }
+  return p.history||[];
+}
+async function addMoves(p, list){
+  if(!S.movesOk || !list || !list.length) return;
+  const t=Date.now();
+  for(const [i,m] of list.entries()){ try{ await writeDoc('m', {id:uid(), productId:p.id, date:today(), qty:m.qty, note:m.note, kind:m.kind||'', by:me&&me.email, created:t+i}); }catch(e){} }
+}
+
+/* ---------- trash: deleted items can be restored ---------- */
+const BIN_N = {p:'Товары', d:'Сделки', w:'Лист ожидания', e:'Расходы'};
+async function trashDoc(kind, id, msg){
+  const o = arrOf(kind).find(x=>x.id===id); if(!o) return;
+  await writeDoc(kind, {...o, deleted:true, deletedAt:Date.now(), deletedBy:me&&me.email, updated:Date.now()});
+  toast(msg||'Перемещено в корзину', {label:'Вернуть', fn:()=>restoreDoc(kind,id)});
+}
+async function restoreDoc(kind, id){
+  const o = (S.bin[kind]||[]).find(x=>x.id===id); if(!o) return;
+  const r = {...o, updated:Date.now()}; delete r.deleted; delete r.deletedAt; delete r.deletedBy;
+  let note='';
+  if(kind==='d' && !canTake(r.productId, num(r.qty), r.status, null)){ r.status='talk'; note=' — товара не хватает, статус «Переговоры»'; }
+  try{ await writeDoc(kind, r); toast('Восстановлено'+note); renderTrash(); }catch(e){}
+}
+function binLabel(kind, x){
+  if(kind==='p') return `${x.name||'Без названия'}${x.size?' · '+x.size:''}`;
+  if(kind==='d'){ const p=prodAny(x.productId); return `${fdate(x.date)} · ${p?p.name:'товар'} · ${x.buyer||x.phone||'без покупателя'} · ${rub(dealSum(x))}`; }
+  if(kind==='w'){ const p=prodAny(x.productId); return `${x.buyer||x.phone||'—'} ждёт: ${p?p.name:(x.want||'товар')}`; }
+  return `${fdate(x.date)} · ${x.cat||''} · ${rub(x.amount)}${x.note?' · '+x.note:''}`;
+}
+function trashModal(){
+  openModal(`<div class="md-h"><h2>Корзина</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div class="md-b"><p class="mut" style="margin:0 0 10px;font-size:13px">Удалённые товары, сделки, запросы и расходы. Нажмите «Вернуть», чтобы восстановить.</p><div id="trashlist"></div></div>
+  <div class="md-f">${S.isOwner?`<button class="btn danger ghost left" onclick="emptyTrash()">Очистить корзину</button>`:''}<button class="btn" onclick="accountModal()">← Настройки</button></div>`,'sm');
+  renderTrash();
+}
+function renderTrash(){
+  const el=$('#trashlist'); if(!el) return;
+  const groups = SOFT.map(k=>[k, S.bin[k].slice().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0))]).filter(([,a])=>a.length);
+  el.innerHTML = groups.length ? groups.map(([k,a])=>`<div class="sec">${BIN_N[k]} · ${a.length}</div>${a.map(x=>`<div class="mem"><span>${esc(binLabel(k,x))}<br><small class="mut">удалено ${x.deletedAt?new Date(x.deletedAt).toLocaleDateString('ru-RU'):''}${x.deletedBy?' · '+esc(x.deletedBy):''}</small></span>
+    <span style="display:flex;gap:4px;flex:none"><button class="btn sm" onclick="restoreDoc('${k}','${x.id}')">Вернуть</button>${S.isOwner?`<button class="btn sm ghost danger" onclick="purgeDoc('${k}','${x.id}')" title="Удалить навсегда">✕</button>`:''}</span></div>`).join('')}`).join('')
+    : '<div class="mut" style="font-size:14px">Корзина пуста</div>';
+}
+async function purgeDoc(kind, id, quiet){
+  const x = (S.bin[kind]||[]).find(o=>o.id===id); if(!x) return;
+  try{ await removeDoc(kind, id);
+    if(kind==='p'){ deletePhotoFile(x.photo); for(const m of S.moves.filter(m=>m.productId===id)) removeDoc('m', m.id).catch(()=>{}); }
+    renderTrash(); if(!quiet) toast('Удалено навсегда'); }catch(e){}
+}
+async function emptyTrash(){
+  const n = SOFT.reduce((a,k)=>a+S.bin[k].length,0); if(!n) return;
+  if(!confirm(`Удалить навсегда ${n} ${plural(n,'запись','записи','записей')} из корзины? Это нельзя отменить.`)) return;
+  for(const k of SOFT) for(const x of S.bin[k].slice()) await purgeDoc(k, x.id, true);
+  toast('Корзина очищена');
 }
 
 async function init(){
@@ -687,19 +887,25 @@ async function afterLogin(user){
   me = user; S.ready=false;
   document.querySelector('.top').style.display=''; $('#bnav').style.display='';
   $('#userbtn').style.display=''; $('#userbtn').innerHTML=`<span class="av">${esc((user.email||'?')[0].toUpperCase())}</span><span class="ut"><b>Настройки</b><small>${esc(user.email||'')}</small></span>`;
+  loadQueue();
   if(loadCache(user.email)){ S.ready=true; }
+  syncUi();
   render();
   try{
     const { data:ok, error } = await sb.rpc('sklad_claim');
     if(error) throw error;
     if(!ok) return showNoAccess();
-    await loadAll(); S.ready=true; banner(''); render(); subscribe();
+    await flushQueue(); await loadAll(); S.ready=true; banner(''); render(); subscribe();
+    checkOwner(); migratePhotos();
   }catch(e){
     console.warn(e); S.ready=true; render();
-    banner(navigator.onLine ? 'Не удалось загрузить данные: '+(e.message||'ошибка') : 'Нет интернета — показаны последние сохранённые данные, изменения не сохранятся.');
+    banner(navigator.onLine ? 'Не удалось загрузить данные: '+(e.message||'ошибка') : 'Нет интернета — показаны сохранённые данные. Изменения сохранятся и отправятся, когда появится связь.');
   }
 }
-window.addEventListener('online', ()=>{ if(me && sb){ banner(''); loadAll().then(render).catch(()=>{}); } });
+window.addEventListener('online', ()=>{ if(me && sb){ banner(''); flushQueue().then(()=>loadAll()).then(()=>{ render(); migratePhotos(); }).catch(()=>{}); } });
+window.addEventListener('offline', ()=>syncUi());
+setInterval(()=>{ if(Q.length) flushQueue(); }, 30000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && Q.length) flushQueue(); });
 
 /* ---------- auth screens ---------- */
 let authMode='in';
@@ -735,12 +941,13 @@ function showNoAccess(){
     <p>Аккаунт <b>${esc(me.email)}</b> пока не добавлен на склад. Попросите владельца добавить этот email в разделе «Доступ».</p>
     <button class="btn" onclick="logout()">Выйти</button></div></div>`;
 }
-async function logout(){ closeModal(); if(chan) sb.removeChannel(chan); chan=null; await sb.auth.signOut(); me=null; for(const [k,[key]] of Object.entries(KINDS)) S[key]=[]; try{localStorage.removeItem(CACHE);}catch(e){} authMode='in'; showAuth(); }
+async function logout(){ if(Q.length && !confirm(`${Q.length} ${plural(Q.length,'изменение ещё не отправлено','изменения ещё не отправлены','изменений ещё не отправлено')} на сервер и пропадут. Всё равно выйти?`)) return; Q=[]; saveQueue(); closeModal(); if(chan) sb.removeChannel(chan); chan=null; await sb.auth.signOut(); me=null; for(const [k,[key]] of Object.entries(KINDS)) S[key]=[]; try{localStorage.removeItem(CACHE);}catch(e){} authMode='in'; showAuth(); }
 
 /* ---------- account & members ---------- */
 async function accountModal(){
   openModal(`<div class="md-h"><h2>Настройки</h2><button class="x" onclick="closeModal()">×</button></div>
   <div class="md-b"><p style="margin:0 0 6px;color:var(--ink2)">Вы вошли как <b>${esc(me.email)}</b><span class="sync" id="syncdot2"></span></p>
+    ${Q.length?`<p style="margin:0 0 6px;color:var(--blue);font-size:13px">⏳ Ждут отправки: <b>${Q.length}</b></p>`:''}
     <p style="margin:0 0 6px;color:var(--ink3);font-size:13px">Версия приложения <b style="color:var(--ink)">${APP_VERSION}</b> от ${APP_DATE}</p>
     <div class="sec">Оформление</div>
     <div class="seg" style="margin-bottom:6px">${[['auto','🖥 Как в системе'],['light','☀️ Светлая'],['dark','🌙 Тёмная']].map(([k,n])=>`<label><input type="radio" name="thm" ${S.theme===k?'checked':''} onchange="setTheme('${k}')"><span>${n}</span></label>`).join('')}</div>
@@ -749,8 +956,17 @@ async function accountModal(){
     <button class="btn sm" onclick="editTemplates()">✎ Редактировать шаблоны</button>
     <div class="sec" style="margin-top:16px">Магазины на Авито</div><div id="shoplist"></div>
     <form onsubmit="event.preventDefault();addShop()" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="s_name" placeholder="Название магазина" required><button class="btn">Добавить</button></form>
+    <div class="sec" style="margin-top:16px">Выгрузка в Excel</div>
+    <p style="margin:0 0 8px;font-size:13px;color:var(--ink3)">Вся база: товары, сделки, покупатели, расходы, движение товара, аналитика — по листам.</p>
+    <button class="btn sm" onclick="exportModal()">⬇ Выгрузить в Excel</button>
+    <div class="sec" style="margin-top:16px">Резервная копия</div>
+    <p style="margin:0 0 8px;font-size:13px;color:var(--ink3)">Все данные склада в одном JSON-файле · ${lastBackupTxt()}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="downloadBackup()">⬇ Скачать копию</button>${S.isOwner?`<label class="btn sm" style="cursor:pointer">⬆ Восстановить из файла<input type="file" accept=".json,application/json" hidden onchange="pickBackup(this)"></label>`:''}</div>
+    <div class="sec" style="margin-top:16px">Корзина</div>
+    <p style="margin:0 0 8px;font-size:13px;color:var(--ink3)">Удалённые товары, сделки, запросы и расходы: ${SOFT.reduce((a,k)=>a+S.bin[k].length,0)} шт. Их можно вернуть.</p>
+    <button class="btn sm" onclick="trashModal()">🗑 Открыть корзину</button>
     <div class="sec" style="margin-top:16px">Кто имеет доступ к складу</div><div id="memlist" style="color:var(--ink3)">Загружаю…</div>
-    <form onsubmit="event.preventDefault();addMember()" style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="m_email" type="email" placeholder="email помощника" required><button class="btn pri">Добавить</button></form>
+    <form id="memform" onsubmit="event.preventDefault();addMember()" style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="m_email" type="email" placeholder="email помощника" required><button class="btn pri">Добавить</button></form>
     <p style="font-size:12.5px;color:var(--ink3);margin:8px 0 0">Человек регистрируется в приложении с этим email и сразу видит склад.</p>
     <div class="err" id="merr"></div></div>
   <div class="md-f"><button class="btn danger left" onclick="logout()">Выйти</button><button class="btn" onclick="closeModal()">Готово</button></div>`,'sm');
@@ -781,7 +997,15 @@ async function loadMembers(){
   const { data, error } = await sb.from('sklad_members').select('email,added_at').order('added_at');
   const el=$('#memlist'); if(!el) return;
   if(error){ el.textContent='Не удалось загрузить: '+error.message; return; }
-  el.innerHTML = data.map(m=>`<div class="mem"><span>${esc(m.email)}${m.email===String(me.email).toLowerCase()?' <span style="color:var(--ink3)">(вы)</span>':''}</span>${m.email!==String(me.email).toLowerCase()?`<button class="btn sm ghost danger" onclick="delMember('${encodeURIComponent(m.email)}')">Убрать</button>`:''}</div>`).join('');
+  const my=String(me.email).toLowerCase(), owner=data[0]?.email;
+  S.isOwner = owner===my; window._mem = data.map(m=>m.email);
+  el.innerHTML = data.map((m,i)=>`<div class="mem"><span>${esc(m.email)}${m.email===owner?'<span class="own">владелец</span>':''}${m.email===my?' <span style="color:var(--ink3)">(вы)</span>':''}</span>${S.isOwner&&m.email!==my?`<button class="btn sm ghost danger" onclick="delMember(${i})">Убрать</button>`:''}</div>`).join('')
+    + (S.isOwner?'':'<p style="font-size:12.5px;color:var(--ink3);margin:8px 0 0">Добавлять и убирать помощников может только владелец склада.</p>');
+  const f=$('#memform'); if(f) f.style.display = S.isOwner ? 'flex' : 'none';
+}
+async function checkOwner(){
+  try{ const { data } = await sb.from('sklad_members').select('email,added_at').order('added_at').limit(1);
+    S.isOwner = !!data?.[0] && data[0].email===String(me.email).toLowerCase(); }catch(e){}
 }
 async function addMember(){
   const email=val('m_email').toLowerCase(); if(!email) return;
@@ -789,8 +1013,8 @@ async function addMember(){
   if(error){ $('#merr').textContent = /duplicate/i.test(error.message)?'Этот email уже добавлен':error.message; return; }
   $('#m_email').value=''; $('#merr').textContent=''; toast('Доступ выдан'); loadMembers();
 }
-async function delMember(enc){
-  const email=decodeURIComponent(enc);
+async function delMember(i){
+  const email=(window._mem||[])[i]; if(!email) return;
   const { error } = await sb.from('sklad_members').delete().eq('email', email);
   if(error){ $('#merr').textContent=error.message; return; } toast('Доступ закрыт'); loadMembers();
 }
@@ -801,9 +1025,10 @@ const ICONS = {
   deals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
   buyers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.7"/></svg>',
   wait:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/></svg>',
+  analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   summary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
 };
-const VIEWS = [['products','Товары'],['deals','Сделки'],['buyers','Покупатели'],['wait','Ожидание'],['summary','Сводка']];
+const VIEWS = [['products','Товары'],['deals','Сделки'],['buyers','Покупатели'],['wait','Ожидание'],['summary','Сводка'],['analytics','Аналитика']];
 function go(v){ S.view=v; if(v!=='deals') S.buyerFilter=null; try{ history.replaceState(null,'','#'+v);}catch(e){ location.hash=v; } render(); window.scrollTo(0,0); }
 // theme: auto | light | dark
 S.theme = LSV('sklad-theme','auto');
@@ -846,7 +1071,7 @@ function render(){
   renderNav();
   const m = $('#main');
   if(!S.ready){ m.innerHTML='<div class="loading">Загружаю данные…</div>'; return; }
-  m.innerHTML = ({products:vProducts, deals:vDeals, buyers:vBuyers, wait:vWait, summary:vSummary}[S.view])();
+  m.innerHTML = ({products:vProducts, deals:vDeals, buyers:vBuyers, wait:vWait, summary:vSummary, analytics:vAnalytics}[S.view])();
   const si = $('#q'); if(si && render._focus){ si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
 }
 function setQ(v){ S.q=v; render._focus=true; render(); render._focus=false; }
@@ -887,7 +1112,7 @@ function vProducts(){
   const cmp = sorters[sk] || byName;
   list.sort((a,b)=> (a.status==='off')-(b.status==='off') || dir*cmp(a,b) || byName(a,b));
   const usedCats = CATS.filter(c=>S.products.some(p=>p.cat===c.id));
-  let h = `<div class="bar"><h1>Товары</h1>${searchBox('Поиск: название, размер, артикул')}<button class="btn pri" ${ro()} onclick="editProduct()">＋ Товар</button></div>`;
+  let h = `<div class="bar"><h1>Товары</h1>${searchBox('Поиск: название, размер, артикул')}<button class="btn" onclick="exportModal()" title="Выгрузить в Excel">⬇ Excel</button><button class="btn pri" ${ro()} onclick="editProduct()">＋ Товар</button></div>`;
   { const base=S.products.filter(p=>p.status!=='off'); const nOn=base.filter(isListed).length;
     h += `<div class="chips"><button class="chip ${S.pshop==='all'?'on':''}" onclick="setF('pshop','all')">Все<b>${S.products.length}</b></button><button class="chip ch-on ${S.pshop==='any'?'on':''}" onclick="setF('pshop','any')">✓ На Авито<b>${nOn}</b></button><button class="chip ch-no ${S.pshop==='none'?'on':''}" onclick="setF('pshop','none')">Не выложены<b>${base.length-nOn}</b></button></div>`; }
   if(usedCats.length>1) h += `<div class="chips"><button class="chip ${S.cat==='all'?'on':''}" onclick="S.cat='all';render()">Все<b>${S.products.length}</b></button>${usedCats.map(c=>`<button class="chip ${S.cat===c.id?'on':''}" onclick="S.cat='${c.id}';render()">${c.ico} ${c.name}<b>${S.products.filter(p=>p.cat===c.id).length}</b></button>`).join('')}</div>`;
@@ -981,7 +1206,7 @@ function photoOf(p){ return p.photo || safeUrl(p.photoUrl) || ''; }
 // Avito commission by shop: pct of the deal sum + fixed rub
 function autoFee(shopId, sum){ const sh=shopOf(shopId); if(!sh) return 0; return Math.round(num(sum)*num(sh.feePct)/100 + num(sh.feeFix)); }
 function dealSum(d){ return num(d.qty)*num(d.price); }
-function dealCost(d){ const p=S.products.find(x=>x.id===d.productId); return num(d.qty)*num(d.cost ?? p?.cost); }
+function dealCost(d){ const p=prodAny(d.productId); return num(d.qty)*num(d.cost ?? p?.cost); }
 function dealFee(d){ return d.fee!==undefined && d.fee!=='' ? num(d.fee) : 0; }
 function dealProfit(d){ return dealSum(d) - dealCost(d) - dealFee(d) - num(d.expense); }
 function dueInfo(d){
@@ -1010,7 +1235,7 @@ function shopChips(countFn, total, allLabel){
 }
 function vDeals(){
   const q = S.q.trim().toLowerCase();
-  const pm = Object.fromEntries(S.products.map(p=>[p.id,p]));
+  const pm = Object.fromEntries([...S.bin.p, ...S.products].map(p=>[p.id,p]));
   let list = S.deals.slice();
   if(S.buyerFilter) list = list.filter(d=>buyerKey(d)===S.buyerFilter);
   const shopBase = list;
@@ -1041,7 +1266,7 @@ function vDeals(){
   };
   { const [k,dd]=String(S.dsort).split(':'); const dr=dd==='asc'?1:-1; const c=dcmp[k]||dcmp.date;
     list.sort((a,b)=> dr*c(a,b) || (b.created||0)-(a.created||0)); }
-  let h = `<div class="bar"><h1>Сделки</h1>${searchBox('Поиск: покупатель, телефон, товар')}<button class="btn pri" ${ro()||(S.products.length?'':'disabled')} onclick="editDeal()">＋ Сделка</button></div>`;
+  let h = `<div class="bar"><h1>Сделки</h1>${searchBox('Поиск: покупатель, телефон, товар')}<button class="btn" onclick="exportModal()" title="Выгрузить в Excel">⬇ Excel</button><button class="btn pri" ${ro()||(S.products.length?'':'disabled')} onclick="editDeal()">＋ Сделка</button></div>`;
   if(S.buyerFilter){ const d0 = S.deals.find(d=>buyerKey(d)===S.buyerFilter); h += `<div class="chips"><button class="chip on" onclick="S.buyerFilter=null;render()">Покупатель: ${esc(d0?.buyer||d0?.phone||'—')} ✕</button></div>`; }
   { const all=S.deals; const n=k=>all.filter(quick[k]).length; const over=all.filter(d=>{const di=dueInfo(d); return di&&di.cls==='over';}).length;
     const card=(k,ico,t,sub,cls='')=>`<button class="tcard ${cls} ${S.dquick===k?'on':''}" onclick="setF('dquick', S.dquick==='${k}'?'':'${k}')"><span class="ti2">${ico}</span><span><b>${n(k)}</b><small>${t}</small>${sub?`<em>${sub}</em>`:''}</span></button>`;
@@ -1094,8 +1319,8 @@ function dealRow(d,p){
   const sum = num(d.qty)*num(d.price);
   return `<div class="dt-r" data-edit="d:${d.id}">
     <div class="dt-d">${fdate(d.date)||'—'}${(()=>{ const di=dueInfo(d); return di?`<span class="due ${di.cls}">⏰ ${di.txt}</span>`:''; })()}</div>
-    <div class="dt-p"><span class="dthumb">${p&&photoOf(p)?`<img src="${esc(photoOf(p))}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-zoom>`:(p?cat(p.cat).ico:'📦')}</span><div class="dtx"><b>${esc(p?p.name:'Товар удалён')}</b>${p&&p.size?` <span class="mut">· ${esc(p.size)}</span>`:''}
-      ${d.status==='sent'?`<span class="trk">${d.track?`📦 <button class="lk" onclick="copy('${esc(d.track)}','Трек скопирован')">${esc(d.track)}</button>`:'📦 <span class="mut">трек не указан</span>'}</span>`:''}
+    <div class="dt-p"><span class="dthumb">${p&&photoOf(p)?`<img src="${esc(photoOf(p))}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-zoom>`:(p?cat(p.cat).ico:'📦')}</span><div class="dtx"><b>${esc(p?p.name:'Товар удалён')}</b>${p&&p.deleted?' <span class="mut">(в корзине)</span>':''}${p&&p.size?` <span class="mut">· ${esc(p.size)}</span>`:''}
+      ${d.status==='sent'?`<span class="trk">${d.track?`📦 <button class="lk" onclick="copyTrack('${d.id}')">${esc(d.track)}</button>`:'📦 <span class="mut">трек не указан</span>'}</span>`:''}
       ${TAKES.includes(d.status)&&d.status!=='sold'&&d.status!=='sent'&&p&&stockOf(p).onHand<=0&&num(p.transit)?`<span class="trk">🚚 в пути${p.eta?' · будет '+fdate(p.eta):''}</span>`:''}
       ${d.note?`<small>${esc(d.note)}</small>`:''}</div></div>
     <div class="dt-s">${d.shopId?shopBadge(d.shopId):'<span class="mut">—</span>'}</div>
@@ -1113,8 +1338,16 @@ function dealRow(d,p){
     <div class="dt-st"><select class="st st-${d.status}" ${ro()} onchange="setDealStatus('${d.id}',this.value,this)">${DSTAT.map(s=>`<option value="${s.id}" ${s.id===d.status?'selected':''}>${s.n}</option>`).join('')}</select></div>
   </div>`;
 }
+function copyTrack(id){ const d=S.deals.find(x=>x.id===id); if(d) copy(d.track,'Трек скопирован'); }
+function copyWaitPhone(id){ const w=S.waits.find(x=>x.id===id); if(w) copy(w.phone,'Телефон скопирован'); }
 function copyPhone(id){ const d=S.deals.find(x=>x.id===id); if(d) copy(d.phone,'Телефон скопирован'); }
 function openBuyer(i){ const k=window._bk[i]; S.dstat='all'; S.q=''; go('deals'); S.buyerFilter=k; render(); }
+function buyerShopNames(b){ return Object.keys(b.shops||{}).map(id=>shopOf(id)?.name||(id?'Магазин удалён':'')).filter(Boolean).sort().join(', '); }
+function buyerShopsCell(b){
+  const ids = Object.keys(b.shops||{}).sort((x,y)=>b.shops[y]-b.shops[x]);
+  const out = ids.map(id=> id&&shopOf(id) ? shopBadge(id)+(ids.length>1?` <small class="mut">${b.shops[id]}</small>`:'') : `<span class="mut">${id?'удалён':'не указан'}${ids.length>1?' '+b.shops[id]:''}</span>`);
+  return `<div class="bshops">${out.join(' ')}</div>`;
+}
 function buyerKey(d){ const ph=phoneDigits(d.phone); return ph ? 'p'+ph.slice(-10) : 'n'+String(d.buyer||'').trim().toLowerCase(); }
 
 function vBuyers(){
@@ -1123,22 +1356,27 @@ function vBuyers(){
   for(const d of S.deals){
     if(!d.buyer && !d.phone) continue;
     const k = buyerKey(d);
-    const b = map[k] || (map[k]={key:k, name:'', phone:'', chat:'', profile:'', deals:0, sold:0, sum:0, last:''});
+    const b = map[k] || (map[k]={key:k, name:'', phone:'', chat:'', profile:'', deals:0, sold:0, sum:0, last:'', shops:{}});
+    b.shops[d.shopId||''] = (b.shops[d.shopId||'']||0)+1;
     b.deals++; if(d.status==='sold'){ b.sold++; b.sum += num(d.qty)*num(d.price); }
     if((d.date||'') >= b.last){ b.last=d.date||''; b.name=d.buyer||b.name; b.phone=d.phone||b.phone; b.chat=d.chat||b.chat; b.profile=d.profile||b.profile; }
     if(!b.name) b.name=d.buyer||''; if(!b.chat) b.chat=d.chat||''; if(!b.phone) b.phone=d.phone||'';
   }
   let list = Object.values(map);
-  if(q) list = list.filter(b=>[b.name,b.phone].join(' ').toLowerCase().includes(q));
+  const allB = list.length;
+  const shopCnt = id => list.filter(b=>b.shops[id]).length;
+  if(S.shop!=='all') list = list.filter(b=>b.shops[S.shop]);
+  if(q) list = list.filter(b=>[b.name,b.phone,...Object.keys(b.shops).map(id=>shopOf(id)?.name||'')].join(' ').toLowerCase().includes(q));
   { const [bk,bd]=String(S.bsort).split(':'); const dr=bd==='asc'?1:-1;
-    const c={name:(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ru'), deals:(a,b)=>a.deals-b.deals, sum:(a,b)=>a.sum-b.sum, last:(a,b)=>String(a.last).localeCompare(String(b.last))}[bk]||((a,b)=>0);
+    const c={name:(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ru'), deals:(a,b)=>a.deals-b.deals, sum:(a,b)=>a.sum-b.sum, shop:(a,b)=>String(buyerShopNames(a)).localeCompare(String(buyerShopNames(b)),'ru'), last:(a,b)=>String(a.last).localeCompare(String(b.last))}[bk]||((a,b)=>0);
     list.sort((a,b)=> dr*c(a,b) || String(b.last).localeCompare(String(a.last))); }
-  let h = `<div class="bar"><h1>Покупатели</h1>${searchBox('Поиск: имя или телефон')}</div>`;
+  let h = `<div class="bar"><h1>Покупатели</h1>${searchBox('Поиск: имя, телефон, магазин')}</div>` + shopChips(shopCnt, allB, 'Все магазины');
   if(!list.length) return h + emptyS('👥', S.deals.length?'Ничего не найдено':'Покупателей пока нет','Покупатели появляются здесь автоматически из сделок — с телефоном и ссылкой на чат.');
-  return h + `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${sortHead('bsort','name','Покупатель','','asc')}</th><th>Связь</th><th class="num">${sortHead('bsort','deals','Сделок')}</th><th class="num">${sortHead('bsort','sum','Куплено на')}</th><th class="num">${sortHead('bsort','last','Последняя')}</th></tr></thead><tbody>
+  return h + `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${sortHead('bsort','name','Покупатель','','asc')}</th><th>Связь</th>${S.shops.length?`<th>${sortHead('bsort','shop','Магазин (профиль)','','asc')}</th>`:''}<th class="num">${sortHead('bsort','deals','Сделок')}</th><th class="num">${sortHead('bsort','sum','Куплено на')}</th><th class="num">${sortHead('bsort','last','Последняя')}</th></tr></thead><tbody>
     ${(window._bk=list.map(b=>b.key), window._bp=list.map(b=>b.phone), list.map((b,i)=>{ const chat=safeUrl(b.chat), prof=safeUrl(b.profile); return `<tr data-edit="b:${i}">
       <td><a href="#deals" onclick="event.preventDefault();openBuyer(${i})" style="font-weight:700;color:var(--ink);text-decoration:none">${esc(b.name||'Без имени')}</a></td>
       <td><div class="links">${b.phone?`<button class="lk ph" onclick="copy(window._bp[${i}],'Телефон скопирован')">📞 ${esc(b.phone)}</button>`:''}${chat?`<a class="lk" href="${esc(chat)}" target="_blank" rel="noopener">💬 Чат</a>`:''}${prof?`<a class="lk" href="${esc(prof)}" target="_blank" rel="noopener">👤</a>`:''}</div></td>
+      ${S.shops.length?`<td>${buyerShopsCell(b)}</td>`:''}
       <td class="num">${b.deals}${b.sold?` <span style="color:var(--ok);font-size:12px">(${b.sold} ✓)</span>`:''}</td>
       <td class="num">${b.sum?rub(b.sum):'—'}</td>
       <td class="num">${fdate(b.last)}</td></tr>`; }).join(''))}
@@ -1150,7 +1388,7 @@ const WSTAT = [{id:'wait', n:'Ждут'}, {id:'notified', n:'Написал'}, {
 function waitsFor(pid){ return S.waits.filter(w=>w.productId===pid && (w.status||'wait')==='wait'); }
 function vWait(){
   const q = S.q.trim().toLowerCase();
-  const pm = Object.fromEntries(S.products.map(p=>[p.id,p]));
+  const pm = Object.fromEntries([...S.bin.p, ...S.products].map(p=>[p.id,p]));
   const cnt = Object.fromEntries(WSTAT.map(s=>[s.id, S.waits.filter(w=>(w.status||'wait')===s.id).length]));
   let list = S.waits.slice();
   if(S.wstat!=='all') list = list.filter(w=>(w.status||'wait')===S.wstat);
@@ -1178,7 +1416,7 @@ function vWait(){
         return `<div class="wrow" data-edit="w:${w.id}">
           <div class="wr-d">${fdate(w.date)}</div>
           <div class="wr-b"><b>${esc(w.buyer||'—')}</b>${w.note?`<small>${esc(w.note)}</small>`:''}</div>
-          <div class="links">${w.phone?`<button class="lk ph" onclick="copy('${esc(w.phone)}','Телефон скопирован')">📞 ${esc(w.phone)}</button>`:''}${chat?`<a class="lk" href="${esc(chat)}" target="_blank" rel="noopener">💬 Чат</a>`:''}<button class="lk" onclick="openTemplates({wait:'${w.id}'})">📝 Шаблон</button></div>
+          <div class="links">${w.phone?`<button class="lk ph" onclick="copyWaitPhone('${w.id}')">📞 ${esc(w.phone)}</button>`:''}${chat?`<a class="lk" href="${esc(chat)}" target="_blank" rel="noopener">💬 Чат</a>`:''}<button class="lk" onclick="openTemplates({wait:'${w.id}'})">📝 Шаблон</button></div>
           <div class="wr-a">
             <span class="wst ws-${st}">${WSTAT.find(x=>x.id===st)?.n||st}</span>
             ${st==='wait'?`<button class="btn sm" ${ro()} onclick="setWait('${w.id}','notified')">✓ Написал</button>`:''}
@@ -1211,7 +1449,7 @@ async function saveWait(id){
   closeModal(); try{ await writeDoc('w', w); toast(old?'Сохранено':'Добавлено в ожидание'); }catch(e){}
 }
 async function setWait(id, status){ const w=S.waits.find(x=>x.id===id); if(!w) return; try{ await writeDoc('w', {...w, status, updated:Date.now()}); toast('Отмечено: '+(WSTAT.find(x=>x.id===status)?.n||status)); }catch(e){} }
-function delWait(id){ confirmBox('Удалить запрос из листа ожидания?','Удалить', async()=>{ await removeDoc('w',id); toast('Удалено'); }); }
+function delWait(id){ confirmBox('Удалить запрос из листа ожидания?','Удалить', async()=>{ await trashDoc('w',id,'Запрос удалён'); }); }
 function waitToDeal(id){
   const w=S.waits.find(x=>x.id===id); if(!w) return;
   S._fromWait = id;
@@ -1229,7 +1467,7 @@ function tplCtx(o){
   const d = o.deal ? S.deals.find(x=>x.id===o.deal) : null;
   const w = o.wait ? S.waits.find(x=>x.id===o.wait) : null;
   const pid = d?.productId || w?.productId || o.product;
-  const p = S.products.find(x=>x.id===pid);
+  const p = prodAny(pid);
   const s = p ? stockOf(p) : null;
   return { 'имя': (d?.buyer||w?.buyer||'').split(' ')[0], 'товар': p?.name || w?.want || '', 'цена': d ? rub(d.price) : (p ? rub(priceFor(p, d?.shopId)) : ''),
     'розница': p&&num(p.retail) ? rub(p.retail) : '', 'магазин': shopOf(d?.shopId)?.name||'', 'дата_прихода': p?.eta ? fdate(p.eta) : 'в ближайшие дни',
@@ -1291,7 +1529,7 @@ async function saveExp(id){
   if(!old) e.created=Date.now();
   closeModal(); try{ await writeDoc('e', e); toast(old?'Сохранено':'Расход добавлен'); }catch(err){}
 }
-function delExp(id){ confirmBox('Удалить расход?','Удалить', async()=>{ await removeDoc('e',id); toast('Удалено'); }); }
+function delExp(id){ confirmBox('Удалить расход?','Удалить', async()=>{ await trashDoc('e',id,'Расход удалён'); }); }
 
 /* ---------- summary ---------- */
 function sumPeriod(){
@@ -1307,7 +1545,7 @@ function sumPeriod(){
 }
 const soldDate = d => d.soldAt || d.date || '';
 function vSummary(){
-  const pm = Object.fromEntries(S.products.map(p=>[p.id,p]));
+  const pm = Object.fromEntries([...S.bin.p, ...S.products].map(p=>[p.id,p]));
   const [pf, pt, plabel] = sumPeriod(); const inP = x => x >= pf && x <= pt;
   let units=0, costVal=0, saleVal=0, whU=0, trU=0;
   const low=[];
@@ -1334,7 +1572,7 @@ function vSummary(){
   const top = Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const byCat={}; for(const e of exps){ byCat[e.cat||'Прочее']=(byCat[e.cat||'Прочее']||0)+num(e.amount); }
   const line=(l,v,cls='')=>`<div class="rw ${cls}"><span>${l}</span><span>${v}</span></div>`;
-  return `<div class="bar"><h1>Сводка</h1><button class="btn" onclick="exportXlsx()">⬇ Скачать Excel</button><button class="btn pri" ${ro()} onclick="editExp()">＋ Расход</button></div>
+  return `<div class="bar"><h1>Сводка</h1><button class="btn" onclick="exportModal()">⬇ Excel</button><button class="btn pri" ${ro()} onclick="editExp()">＋ Расход</button></div>
   <div class="filters">${sel('sper',[['month','Этот месяц'],['pmonth','Прошлый месяц'],['7','7 дней'],['30','30 дней'],['all','Всё время']],'Период')}<span class="mut" style="font-size:13px">${plabel}</span></div>
   <div class="kpis">
     <div class="kpi hl"><small>Выручка</small><b>${rub(rev)}</b><span>${soldUnits} шт продано · ${sold.length} ${plural(sold.length,'сделка','сделки','сделок')}</span></div>
@@ -1372,25 +1610,325 @@ async function loadXlsx(){
   await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
   return window.XLSX;
 }
+/* ---------- Excel export: the whole database ---------- */
+const XSHEETS = [
+  ['sum','Сводка'], ['prods','Товары'], ['deals','Сделки'], ['buyers','Покупатели'], ['waits','Лист ожидания'], ['exps','Расходы'],
+  ['moves','Движение товара'], ['an','Аналитика'], ['shops','Магазины'], ['tpls','Шаблоны'], ['bin','Корзина'],
+];
+S.xper='all'; S.xsheets = Object.fromEntries(XSHEETS.map(([k])=>[k,true]));
+function exportModal(){
+  openModal(`<div class="md-h"><h2>Выгрузка в Excel</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div class="md-b"><p style="margin:0 0 10px;font-size:13px;color:var(--ink3)">Каждый раздел — отдельный лист. В заголовках есть фильтры, даты и суммы — настоящие даты и числа, их можно сортировать и считать.</p>
+    <div class="sec">Листы</div>
+    <div class="xchk">${XSHEETS.map(([k,n])=>`<label><input type="checkbox" ${S.xsheets[k]?'checked':''} onchange="S.xsheets['${k}']=this.checked"> ${n}</label>`).join('')}</div>
+    <div class="sec" style="margin-top:12px">Сделки и расходы за</div>
+    <select class="inp" onchange="S.xper=this.value">${[['all','Всё время'],['month','Этот месяц'],['pmonth','Прошлый месяц'],['30','Последние 30 дней'],['year','Этот год']].map(([v,n])=>`<option value="${v}" ${S.xper===v?'selected':''}>${n}</option>`).join('')}</select>
+    <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink3)">Аналитика считается за период, выбранный на вкладке «Аналитика».</p></div>
+  <div class="md-f"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn pri" id="x_btn" onclick="exportXlsx()">⬇ Скачать Excel</button></div>`,'sm');
+}
+function xPeriod(){
+  const t=new Date(); t.setHours(12,0,0,0); const td=ymd(t);
+  switch(S.xper){
+    case 'month': return [td.slice(0,8)+'01', td, t.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})];
+    case 'pmonth': { const x=new Date(t.getFullYear(), t.getMonth()-1, 1, 12), e=new Date(t.getFullYear(), t.getMonth(), 0, 12); return [ymd(x), ymd(e), x.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})]; }
+    case '30': { const x=new Date(t); x.setDate(x.getDate()-29); return [ymd(x), td, 'последние 30 дней']; }
+    case 'year': return [td.slice(0,4)+'-01-01', td, td.slice(0,4)+' год'];
+    default: return ['0000','9999','всё время'];
+  }
+}
+// Excel date (noon, so time zones never shift the day)
+const xd = s => { s=String(s||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s+'T12:00:00') : ''; };
+const xts = t => t ? new Date(num(t)) : '';
 async function exportXlsx(){
-  let X; try{ toast('Готовлю файл…'); X = await loadXlsx(); }catch(e){ toast('Не удалось загрузить модуль Excel — проверьте интернет'); return; }
-  const pm = Object.fromEntries(S.products.map(p=>[p.id,p]));
-  const prods = S.products.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru')).map(p=>{ const s=stockOf(p); return {
-    'Товар':p.name, 'Категория':cat(p.cat).name, 'Размер':p.size||'', 'Цена продажи':num(p.price), 'Закупка':num(p.cost), 'Розница на сайте':num(p.retail)||'',
-    'На складе':s.onHand, 'В пути':s.transit, 'Дата прихода':p.eta?fdate(p.eta):'', 'Резерв':s.reserved, 'Продано':s.sold, 'Свободно':s.available,
-    'Остаток по закупке':(s.available+s.reserved)*num(p.cost), 'На Авито':isListed(p)?'да':'нет',
-    ...Object.fromEntries(shopsSorted().map(sh=>['Объявление: '+sh.name, safeUrl(listingOf(p,sh.id).url)||''])), 'Ссылка на сайт':safeUrl(p.refUrl)||'', 'Заметки':p.notes||'' }; });
-  const deals = S.deals.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(d=>{ const p=pm[d.productId]; return {
-    'Дата':d.date?fdate(d.date):'', 'Магазин':shopOf(d.shopId)?.name||'', 'Товар':p?.name||'', 'Кол-во':num(d.qty), 'Цена':num(d.price), 'Сумма':dealSum(d),
-    'Закупка':dealCost(d), 'Комиссия Авито':dealFee(d), 'Доп. расходы':num(d.expense), 'Чистая прибыль':d.status==='cancel'?'':dealProfit(d),
-    'Статус':dsn(d.status), 'Срок':d.due?fdate(d.due):'', 'Трек':d.track||'', 'Покупатель':d.buyer||'', 'Телефон':d.phone||'', 'Чат':safeUrl(d.chat)||'', 'Доставка':d.delivery||'', 'Комментарий':d.note||'' }; });
-  const exps = S.exps.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>({'Дата':e.date?fdate(e.date):'', 'Сумма':num(e.amount), 'Категория':e.cat||'', 'Магазин':shopOf(e.shopId)?.name||'', 'Комментарий':e.note||''}));
-  const waits = S.waits.map(w=>({'Дата':w.date?fdate(w.date):'', 'Товар':pm[w.productId]?.name||w.want||'', 'Покупатель':w.buyer||'', 'Телефон':w.phone||'', 'Чат':safeUrl(w.chat)||'', 'Статус':WSTAT.find(s=>s.id===(w.status||'wait'))?.n||'', 'Комментарий':w.note||''}));
+  const btn=$('#x_btn'); if(btn){ btn.disabled=true; btn.textContent='Готовлю файл…'; }
+  let X; try{ X = await loadXlsx(); }catch(e){ if(btn){ btn.disabled=false; btn.textContent='⬇ Скачать Excel'; } toast('Не удалось загрузить модуль Excel — проверьте интернет'); return; }
+  const on = k => S.xsheets[k]!==false;
+  const [pf, pt, plabel] = xPeriod(); const inP = x => (x||'') >= pf && (x||'') <= pt;
+  const pm = Object.fromEntries([...S.bin.p, ...S.products].map(p=>[p.id,p]));
+  const shops = shopsSorted();
+  const byName = (a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ru');
   const wb = X.utils.book_new();
-  const add = (rows, name) => { const ws = X.utils.json_to_sheet(rows.length?rows:[{'—':'нет данных'}]); const keys=Object.keys(rows[0]||{'—':1}); ws['!cols']=keys.map(k=>({wch:Math.min(48, Math.max(k.length+2, ...rows.map(r=>String(r[k]??'').length+1)))})); X.utils.book_append_sheet(wb, ws, name); };
-  add(prods,'Товары'); add(deals,'Сделки'); add(exps,'Расходы'); add(waits,'Ожидание');
-  X.writeFile(wb, `sklad-avito-${today()}.xlsx`);
-  toast('Файл Excel скачан');
+  const add = (rows, name, money=[]) => {
+    const keys = Object.keys(rows[0]||{'Нет данных':''});
+    const ws = X.utils.json_to_sheet(rows.length?rows:[{'Нет данных':''}], {dateNF:'dd.mm.yyyy'});
+    ws['!cols'] = keys.map(k=>({wch:Math.min(50, Math.max(k.length+2, ...rows.slice(0,500).map(r=>{ const v=r[k]; return v instanceof Date ? 11 : String(v??'').length+1; })))}));
+    if(rows.length && ws['!ref']){ ws['!autofilter'] = {ref: ws['!ref']};
+      const rg = X.utils.decode_range(ws['!ref']);   // money columns: thousands separator
+      keys.forEach((k,ci)=>{ if(!money.includes(k)) return; for(let r=1;r<=rg.e.r;r++){ const c=ws[X.utils.encode_cell({r,c:ci})]; if(c && c.t==='n') c.z='#,##0'; } }); }
+    X.utils.book_append_sheet(wb, ws, name.slice(0,31));
+  };
+  const deals = S.deals.filter(d=>inP(d.date)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const exps = S.exps.filter(e=>inP(e.date)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+
+  if(on('sum')){
+    const sold=deals.filter(d=>d.status==='sold'); const rev=sold.reduce((a,d)=>a+dealSum(d),0), pr=sold.reduce((a,d)=>a+dealProfit(d),0), ex=exps.reduce((a,e)=>a+num(e.amount),0);
+    let units=0, costVal=0, saleVal=0; for(const p of S.products){ const s=stockOf(p); units+=s.available+s.reserved; costVal+=(s.available+s.reserved)*num(p.cost); saleVal+=(s.available+s.reserved)*num(p.price); }
+    add([
+      {'Показатель':'Дата выгрузки', 'Значение':new Date().toLocaleString('ru-RU')}, {'Показатель':'Кто выгрузил', 'Значение':me?.email||''},
+      {'Показатель':'Версия приложения', 'Значение':APP_VERSION}, {'Показатель':'Период сделок и расходов', 'Значение':plabel},
+      {'Показатель':'Товаров', 'Значение':S.products.length}, {'Показатель':'Сделок за период', 'Значение':deals.length},
+      {'Показатель':'Продано за период, шт', 'Значение':sold.reduce((a,d)=>a+num(d.qty),0)}, {'Показатель':'Выручка за период, ₽', 'Значение':Math.round(rev)},
+      {'Показатель':'Прибыль по сделкам, ₽', 'Значение':Math.round(pr)}, {'Показатель':'Общие расходы, ₽', 'Значение':Math.round(ex)},
+      {'Показатель':'Итоговая прибыль, ₽', 'Значение':Math.round(pr-ex)}, {'Показатель':'Остаток на складе, шт', 'Значение':units},
+      {'Показатель':'Остаток по закупке, ₽', 'Значение':Math.round(costVal)}, {'Показатель':'Остаток по цене продажи, ₽', 'Значение':Math.round(saleVal)},
+    ], 'Сводка');
+  }
+  if(on('prods')) add(S.products.slice().sort(byName).map(p=>{ const s=stockOf(p), v=viewsOf(p); return {
+    'Товар':p.name||'', 'Категория':cat(p.cat).name, 'Размер':p.size||'', 'Артикул':p.sku||'', 'Статус':(PSTAT[p.status]||PSTAT.active).n,
+    'Цена продажи':num(p.price), 'Закупка':num(p.cost), 'Наценка, %':num(p.cost)&&num(p.price)?Math.round((num(p.price)-num(p.cost))/num(p.cost)*100):'', 'Розница на сайте':num(p.retail)||'',
+    'На складе':s.onHand, 'В пути':s.transit, 'Ожидается':xd(p.eta), 'Резерв':s.reserved, 'Продано':s.sold, 'Свободно':s.available,
+    'Остаток по закупке':(s.available+s.reserved)*num(p.cost), 'На Авито':isListed(p)?'да':'нет',
+    ...Object.fromEntries(shops.flatMap(sh=>{ const l=listingOf(p,sh.id); return [['Объявление: '+sh.name, safeUrl(l.url)||''], ['Цена: '+sh.name, num(l.price)||'']]; })),
+    ...(shops.length?{}:{'Объявление Авито':safeUrl(p.url)||''}),
+    'Просмотры':v?v.views:'', 'Контакты':v?v.contacts:'', 'Ссылка на сайт':safeUrl(p.refUrl)||'', 'Фото':photoOf(p)&&!isDataUrl(photoOf(p))?photoOf(p):'',
+    'Заметки':p.notes||'', 'Создан':xts(p.created), 'ID':p.id }; }), 'Товары', ['Цена продажи','Закупка','Розница на сайте','Остаток по закупке',...shops.map(sh=>'Цена: '+sh.name)]);
+  if(on('deals')) add(deals.map(d=>{ const p=pm[d.productId]; return {
+    'Дата':xd(d.date), 'Статус':dsn(d.status), 'Магазин':shopOf(d.shopId)?.name||'', 'Товар':p?.name||'(удалён)', 'Размер':p?.size||'', 'Артикул':p?.sku||'',
+    'Кол-во':num(d.qty), 'Цена':num(d.price), 'Сумма':dealSum(d), 'Закупка':dealCost(d), 'Комиссия Авито':dealFee(d), 'Доп. расходы':num(d.expense),
+    'Чистая прибыль':d.status==='cancel'?'':dealProfit(d), 'Дата продажи':d.status==='sold'?xd(soldDate(d)):'', 'Срок':xd(d.due), 'Доставка':d.delivery||'', 'Трек':d.track||'',
+    'Покупатель':d.buyer||'', 'Телефон':d.phone||'', 'Чат':safeUrl(d.chat)||'', 'Профиль':safeUrl(d.profile)||'', 'Комментарий':d.note||'', 'ID':d.id, 'ID товара':d.productId||'' }; }),
+    'Сделки', ['Цена','Сумма','Закупка','Комиссия Авито','Доп. расходы','Чистая прибыль']);
+  if(on('buyers')){
+    const map={};
+    for(const d of S.deals){ if(!d.buyer && !d.phone) continue; const k=buyerKey(d);
+      const b=map[k]||(map[k]={name:'', phone:'', chat:'', profile:'', deals:0, sold:0, units:0, sum:0, profit:0, first:'', last:'', shops:{}});
+      b.shops[d.shopId||'']=(b.shops[d.shopId||'']||0)+1;
+      b.deals++; if(d.status==='sold'){ b.sold++; b.units+=num(d.qty); b.sum+=dealSum(d); b.profit+=dealProfit(d); }
+      if(!b.first || (d.date||'')<b.first) b.first=d.date||'';
+      if((d.date||'')>=b.last){ b.last=d.date||''; b.name=d.buyer||b.name; b.phone=d.phone||b.phone; b.chat=d.chat||b.chat; b.profile=d.profile||b.profile; } }
+    add(Object.values(map).sort((a,b)=>b.sum-a.sum || String(b.last).localeCompare(String(a.last))).map(b=>({
+      'Покупатель':b.name, 'Телефон':b.phone, 'Магазин (профиль)':buyerShopNames(b), 'Сделок':b.deals, 'Покупок':b.sold, 'Куплено, шт':b.units, 'Сумма покупок':Math.round(b.sum), 'Прибыль':Math.round(b.profit),
+      'Первая сделка':xd(b.first), 'Последняя сделка':xd(b.last), 'Чат':safeUrl(b.chat)||'', 'Профиль':safeUrl(b.profile)||'' })), 'Покупатели', ['Сумма покупок','Прибыль']);
+  }
+  if(on('waits')) add(S.waits.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(w=>{ const p=pm[w.productId]; return {
+    'Дата':xd(w.date), 'Товар':p?.name||w.want||'', 'Свободно сейчас':p&&!p.deleted?stockOf(p).available:'', 'Покупатель':w.buyer||'', 'Телефон':w.phone||'', 'Чат':safeUrl(w.chat)||'',
+    'Статус':WSTAT.find(s=>s.id===(w.status||'wait'))?.n||'', 'Комментарий':w.note||'', 'ID':w.id }; }), 'Лист ожидания');
+  if(on('exps')) add(exps.map(e=>({'Дата':xd(e.date), 'Сумма':num(e.amount), 'Категория':e.cat||'', 'Магазин':shopOf(e.shopId)?.name||'общий', 'Комментарий':e.note||'', 'ID':e.id})), 'Расходы', ['Сумма']);
+  if(on('moves')) add([...S.products, ...S.bin.p].flatMap(p=>historyOf(p).map(h=>({'Дата':xd(h.date), 'Товар':p.name||'', 'Размер':p.size||'', 'Кол-во':num(h.qty),
+    'Тип':h.kind==='transit'?'в пути':h.kind==='in'||isInMove(h)?'склад':'в пути', 'Комментарий':h.note||'', 'Кто':h.by||''}))).sort((a,b)=>(b.Дата||0)-(a.Дата||0)), 'Движение товара');
+  if(on('an')){ const [apf,apt,al]=sumPeriod(); add(S.products.map(p=>productStats(p, x=>x>=apf&&x<=apt)).sort((a,b)=>b.profit-a.profit).map(r=>({'Товар':r.p.name||'', 'Размер':r.p.size||'',
+    ['Продано, шт ('+al+')']:r.units, 'Выручка':Math.round(r.rev), 'Прибыль':Math.round(r.profit), 'Прибыль на ед.':r.perUnit===null?'':Math.round(r.perUnit), 'Маржа, %':r.margin===null?'':Math.round(r.margin),
+    'Дней до продажи':r.days===null?'':Math.round(r.days), 'На складе, шт':r.onHand, 'Возраст остатка, дней':r.oldest===null?'':r.oldest, 'Заморожено по закупке':Math.round(r.frozen),
+    'Просмотры':r.views??'', 'Контакты':r.contacts??'', 'Просмотров на продажу':r.vps===null?'':Math.round(r.vps), 'Конверсия, %':r.conv===null?'':+r.conv.toFixed(2)})), 'Аналитика', ['Выручка','Прибыль','Прибыль на ед.','Заморожено по закупке']); }
+  if(on('shops')) add(shops.map(sh=>{ const ds=S.deals.filter(d=>d.shopId===sh.id), so=ds.filter(d=>d.status==='sold'); return {'Магазин':sh.name||'', 'Комиссия, %':num(sh.feePct)||'', 'Комиссия, ₽':num(sh.feeFix)||'',
+    'Объявлений':S.products.filter(p=>safeUrl(listingOf(p,sh.id).url)).length, 'Сделок':ds.length, 'Продаж':so.length, 'Выручка':Math.round(so.reduce((a,d)=>a+dealSum(d),0)), 'Цвет':sh.color||'', 'ID':sh.id}; }), 'Магазины', ['Выручка']);
+  if(on('tpls')) add(tplsSorted().map(t=>({'Название':t.title||'', 'Текст':t.text||''})), 'Шаблоны');
+  if(on('bin')) add(SOFT.flatMap(k=>S.bin[k].map(x=>({'Раздел':BIN_N[k], 'Запись':binLabel(k,x), 'Удалено':xts(x.deletedAt), 'Кто удалил':x.deletedBy||'', 'ID':x.id}))), 'Корзина');
+  if(!wb.SheetNames.length){ if(btn){ btn.disabled=false; btn.textContent='⬇ Скачать Excel'; } toast('Выберите хотя бы один лист'); return; }
+  X.writeFile(wb, `sklad-avito-${today()}.xlsx`, {cellDates:false, compression:true});
+  closeModal(); toast('Файл Excel скачан');
+}
+
+/* ---------- JSON backup & restore ---------- */
+const BK_LAST='sklad-lastbackup';
+function backupData(){
+  const tables={};
+  for(const [k,[key,table]] of Object.entries(KINDS)){
+    if(k==='m' && !S.movesOk) continue;
+    tables[table] = [...S[key], ...(S.bin[k]||[])].map(o=>({id:o.id, data:clean(o)}));
+  }
+  return {app:'avito-sklad', format:1, version:APP_VERSION, created:new Date().toISOString(), by:me&&me.email, tables};
+}
+function downloadFile(name, text, type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+function downloadBackup(suffix){
+  const d=backupData(); const n=Object.values(d.tables).reduce((a,t)=>a+t.length,0);
+  const stamp=new Date().toISOString().slice(0,16).replace('T','_').replace(':','-');
+  downloadFile(`sklad-avito-backup-${stamp}${suffix||''}.json`, JSON.stringify(d), 'application/json');
+  try{ localStorage.setItem(BK_LAST, String(Date.now())); }catch(e){}
+  toast(`Резервная копия скачана: ${n} ${plural(n,'запись','записи','записей')}`);
+}
+function lastBackupTxt(){
+  const t=num(LSV(BK_LAST,'0')); if(!t) return 'на этом устройстве копию ещё не делали';
+  const days=Math.floor((Date.now()-t)/864e5);
+  return `последняя копия ${new Date(t).toLocaleDateString('ru-RU')}${days?` (${days} ${plural(days,'день','дня','дней')} назад)`:' (сегодня)'}`;
+}
+const TNAME = {sklad_products:'Товары', sklad_deals:'Сделки', sklad_shops:'Магазины', sklad_waitlist:'Лист ожидания', sklad_templates:'Шаблоны', sklad_expenses:'Расходы', sklad_moves:'Движение товара'};
+let _bk=null;
+function pickBackup(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ let d; try{ d=JSON.parse(r.result); }catch(e){ return toast('Это не JSON-файл резервной копии'); }
+    if(!d || d.app!=='avito-sklad' || !d.tables || typeof d.tables!=='object') return toast('Файл не похож на резервную копию склада');
+    const known=Object.values(TBL);
+    const tables={};
+    for(const [t,rows] of Object.entries(d.tables)){ if(!known.includes(t) || !Array.isArray(rows)) continue;
+      if(t==='sklad_moves' && !S.movesOk) continue;
+      tables[t]=rows.filter(x=>x && okRow(x) && x.data && typeof x.data==='object' && !Array.isArray(x.data)); }
+    _bk={...d, tables}; restoreModal(); };
+  r.readAsText(f);
+}
+function restoreModal(){
+  const d=_bk; if(!d) return;
+  const cur=t=>{ const k=Object.keys(TBL).find(k=>TBL[k]===t); return arrOf(k).length+((S.bin[k]||[]).length); };
+  openModal(`<div class="md-h"><h2>Восстановление из копии</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div class="md-b"><p style="margin:0 0 10px;color:var(--ink2)">Копия от <b>${esc(new Date(d.created).toLocaleString('ru-RU'))}</b>${d.by?` · ${esc(d.by)}`:''}${d.version?` · v${esc(d.version)}`:''}</p>
+    <div class="rows">${Object.entries(d.tables).map(([t,rows])=>`<div class="rw"><span>${TNAME[t]||t}</span><span>в копии <b>${rows.length}</b> · сейчас ${cur(t)}</span></div>`).join('')}</div>
+    <div class="sec" style="margin-top:14px">Как восстановить</div>
+    <div class="seg" style="flex-direction:column">
+      <label><input type="radio" name="rsm" value="merge" checked><span style="text-align:left">Объединить — вернуть пропавшее и более свежие версии из копии. Новые данные останутся.</span></label>
+      <label><input type="radio" name="rsm" value="replace"><span style="text-align:left">Заменить полностью — склад станет точно как в копии. Всё, чего в копии нет, будет удалено.</span></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:4px"><input type="checkbox" id="rs_safe" checked> Сначала скачать копию текущих данных</label>
+    <div class="err" id="rserr"></div></div>
+  <div class="md-f"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn pri" id="rs_btn" onclick="doRestore()">Восстановить</button></div>`,'sm');
+}
+async function doRestore(){
+  const d=_bk; if(!d) return;
+  if(!navigator.onLine){ $('#rserr').textContent='Нужен интернет'; return; }
+  if(Q.length){ $('#rserr').textContent='Сначала дождитесь отправки изменений из очереди'; return; }
+  const mode=(document.querySelector('input[name=rsm]:checked')||{}).value||'merge';
+  if(mode==='replace' && !confirm('Заменить все данные склада содержимым копии? Записи, которых нет в копии, будут удалены.')) return;
+  if($('#rs_safe')?.checked) downloadBackup('-before-restore');
+  const btn=$('#rs_btn'); btn.disabled=true;
+  let up=0, del=0;
+  try{
+    for(const [t,rows] of Object.entries(d.tables)){
+      const k=Object.keys(TBL).find(k=>TBL[k]===t);
+      const curMap=new Map([...arrOf(k), ...(S.bin[k]||[])].map(o=>[o.id,o]));
+      const send = mode==='replace' ? rows : rows.filter(r=>{ const c=curMap.get(r.id); return !c || num(r.data.updated||r.data.created)>=num(c.updated||c.created) && JSON.stringify(clean(c))!==JSON.stringify(r.data); });
+      for(let i=0;i<send.length;i+=500){ btn.textContent=`${TNAME[t]||t}: ${Math.min(i+500,send.length)} / ${send.length}`;
+        const {error}=await sb.from(t).upsert(send.slice(i,i+500).map(r=>({id:r.id, data:r.data}))); if(error) throw error; }
+      up+=send.length;
+      if(mode==='replace'){ const keep=new Set(rows.map(r=>r.id)); const gone=[...curMap.keys()].filter(id=>!keep.has(id));
+        for(let i=0;i<gone.length;i+=200){ const {error}=await sb.from(t).delete().in('id', gone.slice(i,i+200)); if(error) throw error; }
+        del+=gone.length; }
+    }
+    await loadAll(); closeModal(); render(); migratePhotos();
+    toast(`Восстановлено: ${up}${del?`, удалено ${del}`:''}`);
+  }catch(e){ console.warn(e); btn.disabled=false; btn.textContent='Восстановить';
+    $('#rserr').textContent='Ошибка: '+(e.message||e)+'. Часть данных могла восстановиться — обновите страницу.'; loadAll().then(render).catch(()=>{}); }
+}
+
+/* ---------- product analytics ---------- */
+const DAY=864e5;
+const dnum = s => { const t=Date.parse(String(s||'').slice(0,10)+'T12:00:00'); return isFinite(t)?t:null; };
+const isInMove = h => h.kind ? h.kind==='in' : /^(🏠|📦)|корректировка склада/.test(String(h.note||''));
+function viewsOf(p){
+  let v=0, c=0, has=false;
+  for(const l of Object.values(p.listings||{})){ if(l && (l.views!==undefined && l.views!=='')){ has=true; v+=num(l.views); c+=num(l.contacts); } }
+  if(p.views!==undefined && p.views!==''){ has=true; v+=num(p.views); c+=num(p.contacts); }
+  return has ? {views:v, contacts:c} : null;
+}
+// FIFO: which arrival each sold unit came from -> days between arrival and sale
+function stockAges(p){
+  const lots=[];
+  for(const h of historyOf(p)){ if(!isInMove(h)) continue; const q=num(h.qty), t=dnum(h.date);
+    if(q>0) lots.push({t, q});
+    else { let r=-q; for(let i=lots.length-1;i>=0&&r>0;i--){ const x=Math.min(r,lots[i].q); lots[i].q-=x; r-=x; } } }
+  const known=lots.reduce((a,l)=>a+l.q,0), rec=num(p.received);
+  const firstT = lots.length ? Math.min(...lots.filter(l=>l.t).map(l=>l.t)) : null;
+  if(rec>known) lots.unshift({t: firstT || (p.created ? dnum(ymd(new Date(p.created))) : null), q:rec-known, guess:true});
+  lots.sort((a,b)=>(a.t||0)-(b.t||0));
+  const outs = S.deals.filter(d=>d.productId===p.id && (d.status==='sold'||d.status==='sent'))
+    .map(d=>({d, t: dnum(d.status==='sold'?soldDate(d):(d.date||'')) || Date.now(), q:num(d.qty)}))
+    .sort((a,b)=>a.t-b.t);
+  const held={}; let li=0;
+  for(const o of outs){ let r=o.q, sum=0, n=0;
+    while(r>0 && li<lots.length){ const l=lots[li]; if(l.q<=0){ li++; continue; } const x=Math.min(r,l.q); if(l.t){ sum+=x*Math.max(0,(o.t-l.t)/DAY); n+=x; } l.q-=x; r-=x; }
+    if(n) held[o.d.id]={days:sum/n, q:n}; }
+  const now=Date.now(), rest=lots.filter(l=>l.q>0 && l.t);
+  const restQ=rest.reduce((a,l)=>a+l.q,0);
+  return { held, oldest: rest.length ? Math.floor((now-rest[0].t)/DAY) : null, avgAge: restQ ? rest.reduce((a,l)=>a+l.q*(now-l.t)/DAY,0)/restQ : null, guess: lots.some(l=>l.guess) };
+}
+function productStats(p, inP){
+  const sold = S.deals.filter(d=>d.productId===p.id && d.status==='sold');
+  const sp = sold.filter(d=>inP(soldDate(d)));
+  const units=sp.reduce((a,d)=>a+num(d.qty),0), rev=sp.reduce((a,d)=>a+dealSum(d),0), profit=sp.reduce((a,d)=>a+dealProfit(d),0);
+  const ag=stockAges(p); let hs=0, hq=0; for(const d of sp){ const h=ag.held[d.id]; if(h){ hs+=h.days*h.q; hq+=h.q; } }
+  const s=stockOf(p), vw=viewsOf(p), allUnits=sold.reduce((a,d)=>a+num(d.qty),0);
+  return { p, units, rev, profit, perUnit: units?profit/units:null, margin: rev?profit/rev*100:null, days: hq?hs/hq:null,
+    onHand:s.onHand, available:s.available, oldest: s.onHand>0?ag.oldest:null, avgAge: s.onHand>0?ag.avgAge:null, frozen:s.onHand*num(p.cost), guess:ag.guess,
+    views: vw?vw.views:null, contacts: vw?vw.contacts:null, allUnits,
+    vps: vw && allUnits ? vw.views/allUnits : null, conv: vw && vw.views ? allUnits/vw.views*100 : null };
+}
+const fdays = v => v===null||v===undefined ? '—' : `${Math.round(v)} ${plural(Math.round(v),'день','дня','дней')}`;
+const fnum = v => v===null||v===undefined ? '—' : Math.round(v).toLocaleString('ru-RU');
+S.asort = 'profit:desc';
+function vAnalytics(){
+  const [pf, pt, plabel] = sumPeriod(); const inP = x => x >= pf && x <= pt;
+  const q = S.q.trim().toLowerCase();
+  let rows = S.products.filter(p=>!q || [p.name,p.size,p.sku].join(' ').toLowerCase().includes(q)).map(p=>productStats(p, inP));
+  const nz = v => v===null ? -Infinity : v;
+  const cmp = { name:(a,b)=>String(a.p.name).localeCompare(String(b.p.name),'ru'), units:(a,b)=>a.units-b.units, profit:(a,b)=>a.profit-b.profit,
+    perUnit:(a,b)=>nz(a.perUnit)-nz(b.perUnit), margin:(a,b)=>nz(a.margin)-nz(b.margin), days:(a,b)=>nz(a.days)-nz(b.days),
+    oldest:(a,b)=>nz(a.oldest)-nz(b.oldest), views:(a,b)=>nz(a.views)-nz(b.views), vps:(a,b)=>nz(a.vps)-nz(b.vps), conv:(a,b)=>nz(a.conv)-nz(b.conv) };
+  { const [k,dd]=String(S.asort).split(':'); const c=cmp[k]||cmp.profit; rows.sort((a,b)=>(dd==='asc'?1:-1)*c(a,b) || cmp.name(a,b)); }
+  const all = S.products.map(p=>productStats(p, inP));
+  const tot = all.reduce((a,r)=>{ a.u+=r.units; a.pr+=r.profit; a.rev+=r.rev; if(r.days!==null){ a.ds+=r.days*r.units; a.dq+=r.units; } a.fr+=r.frozen; if(r.views!==null){ a.v+=r.views; a.vu+=r.allUnits; } return a; },{u:0,pr:0,rev:0,ds:0,dq:0,fr:0,v:0,vu:0});
+  const stale = all.filter(r=>r.oldest!==null && r.oldest>=60 && r.p.status!=='off').sort((a,b)=>b.oldest-a.oldest).slice(0,6);
+  const lookers = all.filter(r=>r.views>=50 && (r.allUnits===0 || r.conv<0.5)).sort((a,b)=>b.views-a.views).slice(0,6);
+  const best = all.filter(r=>r.perUnit!==null).sort((a,b)=>b.perUnit-a.perUnit).slice(0,6);
+  const line=(l,v,id)=>`<div class="rw" ${id?`data-edit="p:${id}"`:''}><span>${l}</span><span>${v}</span></div>`;
+  const nm = p => `${esc(p.name||'Без названия')}${p.size?` <span class="mut">· ${esc(p.size)}</span>`:''}`;
+  const noViews = !all.some(r=>r.views!==null);
+  let h = `<div class="bar"><h1>Аналитика</h1>${searchBox('Поиск товара')}<label class="btn" style="cursor:pointer">⬆ Статистика Авито<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importAvitoStats(this)"></label></div>
+  <div class="filters">${sel('sper',[['month','Этот месяц'],['pmonth','Прошлый месяц'],['7','7 дней'],['30','30 дней'],['all','Всё время']],'Продажи за')}<span class="mut" style="font-size:13px">${plabel} · просмотры и возраст — на сегодня</span></div>
+  <div class="kpis">
+    <div class="kpi hl"><small>Прибыль на единицу</small><b>${tot.u?rub(tot.pr/tot.u):'—'}</b><span>${tot.u} шт продано · прибыль ${rub(tot.pr)}</span></div>
+    <div class="kpi"><small>Продаётся в среднем за</small><b>${tot.dq?fdays(tot.ds/tot.dq):'—'}</b><span>от прихода на склад до продажи</span></div>
+    <div class="kpi"><small>Заморожено на складе</small><b>${rub(tot.fr)}</b><span>по закупке · ${stale.length?`залежалось ${stale.length} ${plural(stale.length,'товар','товара','товаров')}`:'залежавшихся нет'}</span></div>
+    <div class="kpi"><small>Просмотров на продажу</small><b>${tot.v&&tot.vu?fnum(tot.v/tot.vu):'—'}</b><span>${tot.v?`${fnum(tot.v)} просмотров · конверсия ${(tot.vu/tot.v*100).toLocaleString('ru-RU',{maximumFractionDigits:2})}%`:'добавьте просмотры в карточках или импортом'}</span></div>
+  </div>
+  <div class="panels" style="margin-bottom:14px">
+    <div class="panel"><h3>⏳ Залежались (60+ дней)</h3>${stale.length?`<div class="rows">${stale.map(r=>line(nm(r.p), `${fdays(r.oldest)} · ${r.onHand} шт · ${rub(r.frozen)}`, r.p.id)).join('')}</div>`:'<div class="mut" style="font-size:14px">Всё продаётся быстрее 60 дней 👍</div>'}</div>
+    <div class="panel"><h3>👀 Смотрят, но не покупают</h3>${lookers.length?`<div class="rows">${lookers.map(r=>line(nm(r.p), `${fnum(r.views)} просм. · ${r.allUnits?`${r.allUnits} прод.`:'нет продаж'}`, r.p.id)).join('')}</div>`:`<div class="mut" style="font-size:14px">${noViews?'Нет данных о просмотрах. Загрузите статистику из Авито или впишите просмотры в карточке товара.':'Таких товаров нет'}</div>`}</div>
+    <div class="panel"><h3>💰 Больше всего прибыли с единицы</h3>${best.length?`<div class="rows">${best.map(r=>line(nm(r.p), `<b class="${r.perUnit<0?'alert':'okc'}">${rub(r.perUnit)}</b> <span class="mut">· ${r.units} шт</span>`, r.p.id)).join('')}</div>`:'<div class="mut" style="font-size:14px">Продаж за период нет</div>'}</div>
+  </div>`;
+  if(!S.products.length) return h + emptyS('📊','Пока нет товаров','Аналитика появится, когда будут товары и продажи.');
+  const th=(k,l,cls='num',def='desc')=>`<th class="${cls}">${sortHead('asort',k,l,'',def)}</th>`;
+  h += `<div class="tbl-wrap"><table class="tbl atbl"><thead><tr>${th('name','Товар','','asc')}${th('units','Продано')}${th('profit','Прибыль')}${th('perUnit','На ед.')}${th('margin','Маржа')}${th('days','До продажи')}${th('oldest','Остаток · возраст')}${th('views','Просмотры')}${th('vps','Просм./прод.')}${th('conv','Конверсия')}</tr></thead><tbody>
+    ${rows.map(r=>`<tr data-edit="p:${r.p.id}" class="${r.p.status==='off'?'off':''}">
+      <td><b>${esc(r.p.name||'Без названия')}</b>${r.p.size?`<br><small class="mut">${esc(r.p.size)}</small>`:''}</td>
+      <td class="num">${r.units||'·'}</td>
+      <td class="num ${r.profit<0?'alert':''}">${r.units?rub(r.profit):'·'}</td>
+      <td class="num"><b class="${r.perUnit<0?'alert':''}">${r.perUnit===null?'·':rub(r.perUnit)}</b></td>
+      <td class="num">${r.margin===null?'·':Math.round(r.margin)+'%'}</td>
+      <td class="num">${fdays(r.days)}</td>
+      <td class="num">${r.onHand?`${r.onHand} шт · <span class="${r.oldest>=60?'alert':''}">${r.oldest===null?'?':fdays(r.oldest)}</span>${r.guess?' <span class="mut" title="Дата прихода части товара неизвестна — взята самая ранняя известная">≈</span>':''}`:'<span class="mut">нет</span>'}</td>
+      <td class="num">${r.views===null?'<span class="mut">—</span>':fnum(r.views)+(r.contacts?`<br><small class="mut">${fnum(r.contacts)} конт.</small>`:'')}</td>
+      <td class="num">${r.vps===null?'·':fnum(r.vps)}</td>
+      <td class="num">${r.conv===null?'·':r.conv.toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="mut" style="font-size:12.5px;margin-top:10px">Прибыль — после закупки, комиссии и расходов по сделке. «До продажи» — сколько дней проданные за период штуки пролежали на складе (первым продаётся то, что пришло раньше). Просмотры — за всё время объявлений, конверсия — продажи за всё время ÷ просмотры.</p>`;
+  return h;
+}
+
+/* ---------- Avito statistics import (xlsx/csv from the Avito account) ---------- */
+const avitoId = u => { const m=String(u||'').match(/_(\d{6,})(?:[/?#]|$)/) || String(u||'').match(/^\s*(\d{6,})\s*$/); return m?m[1]:''; };
+async function importAvitoStats(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  let X; try{ X=await loadXlsx(); }catch(e){ return toast('Не удалось загрузить модуль Excel — проверьте интернет'); }
+  let grid; try{ const wb=X.read(await f.arrayBuffer(), {type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; grid=X.utils.sheet_to_json(ws,{header:1, defval:'', raw:true}); }catch(e){ return toast('Не удалось прочитать файл'); }
+  const low = v => String(v||'').toLowerCase();
+  const hi = grid.slice(0,15).findIndex(r=>r.some(c=>/просмотр/.test(low(c))));
+  if(hi<0) return toast('В файле не нашёл колонку «Просмотры»');
+  const H=grid[hi].map(low);
+  const col = re => H.findIndex(c=>re.test(c));
+  const cV=col(/просмотр/), cC=col(/контакт/), cId=col(/^id$|номер объявл|id объявл|^№/), cU=col(/ссылк|url/), cT=col(/назван|заголов|объявлени/);
+  const byId={}, byTitle={};
+  for(const r of grid.slice(hi+1)){
+    const v=num(r[cV]); const c=cC>=0?num(r[cC]):0; if(!v && !c) continue;
+    const id = (cId>=0 && avitoId(r[cId])) || (cU>=0 && avitoId(r[cU])) || '';
+    const t = cT>=0 ? low(r[cT]).trim() : '';
+    const add=(m,k)=>{ if(!k) return; const o=m[k]||(m[k]={v:0,c:0}); o.v+=v; o.c+=c; };
+    if(id) add(byId,id); else add(byTitle,t);
+  }
+  // match to listings
+  const changes=[]; let hit=0;
+  for(const p of S.products){
+    const np={...p, listings:{...(p.listings||{})}}; let ch=false;
+    for(const [sid,l] of Object.entries(np.listings)){ const s=byId[avitoId(l.url)] || (!avitoId(l.url)&&null); if(s){ np.listings[sid]={...l, views:s.v, contacts:s.c, statsAt:today()}; ch=true; hit++; } }
+    if(!S.shops.length && avitoId(p.url) && byId[avitoId(p.url)]){ const s=byId[avitoId(p.url)]; np.views=s.v; np.contacts=s.c; np.statsAt=today(); ch=true; hit++; }
+    if(!ch){ const s=byTitle[low(p.name).trim()]; if(s){ if(S.shops.length){ const sid=(listedShops(p)[0]||shopsSorted()[0]||{}).id; if(sid){ np.listings[sid]={...(np.listings[sid]||{}), views:s.v, contacts:s.c, statsAt:today()}; ch=true; hit++; } } else { np.views=s.v; np.contacts=s.c; np.statsAt=today(); ch=true; hit++; } } }
+    if(ch){ np.updated=Date.now(); changes.push(np); }
+  }
+  const total=Object.keys(byId).length+Object.keys(byTitle).length;
+  if(!changes.length) return toast(`В файле ${total} объявлений, но ни одно не совпало с товарами — проверьте ссылки на объявления в карточках`);
+  for(const np of changes){ try{ await writeDoc('p', np); }catch(e){ break; } }
+  toast(`Статистика обновлена: ${hit} из ${total} объявлений`);
 }
 
 /* ---------- modal helpers ---------- */
@@ -1427,9 +1965,11 @@ function editProduct(id){
     ${S.shops.length ? `<div class="sec">Объявления в магазинах</div>
       ${shopsSorted().map(sh=>{ const l=listingOf(d,sh.id); return `<div class="lst"><div class="nm">${shopBadge(sh.id)}</div>
         <input class="inp" id="pl_url_${sh.id}" value="${esc(l.url)}" placeholder="Ссылка на объявление (пусто — не выложен)">
-        <input class="inp" id="pl_price_${sh.id}" inputmode="decimal" value="${esc(l.price||'')}" placeholder="своя цена"></div>`; }).join('')}
+        <input class="inp" id="pl_price_${sh.id}" inputmode="decimal" value="${esc(l.price||'')}" placeholder="своя цена">
+        <div class="lst2"><input class="inp" id="pl_views_${sh.id}" inputmode="numeric" value="${esc(l.views??'')}" placeholder="👁 просмотры"><input class="inp" id="pl_cont_${sh.id}" inputmode="numeric" value="${esc(l.contacts??'')}" placeholder="📞 контакты">${l.statsAt?`<small class="mut">на ${fdate(l.statsAt)}</small>`:''}</div></div>`; }).join('')}
       <span class="hint" style="font-size:12px;color:var(--ink3)">Остаток общий для всех магазинов. Своя цена — если в магазине она отличается от основной.</span>`
-    : `<div class="fl"><label>Ссылка на объявление Авито</label><input class="inp" id="p_url" value="${esc(d.url)}" placeholder="https://www.avito.ru/ekaterinburg/..."><span class="hint">Несколько магазинов? Добавьте их в меню аккаунта (кнопка с буквой вверху).</span></div>`}
+    : `<div class="fl"><label>Ссылка на объявление Авито</label><input class="inp" id="p_url" value="${esc(d.url)}" placeholder="https://www.avito.ru/ekaterinburg/..."><span class="hint">Несколько магазинов? Добавьте их в меню аккаунта (кнопка с буквой вверху).</span></div>
+      <div class="fr"><div class="fl"><label>👁 Просмотры объявления</label><input class="inp" id="p_views" inputmode="numeric" value="${esc(d.views??'')}"></div><div class="fl"><label>📞 Контакты</label><input class="inp" id="p_cont" inputmode="numeric" value="${esc(d.contacts??'')}"></div></div>`}
     ${isNew ? `<div class="fr"><div class="fl"><label>🏠 На складе, шт</label><input class="inp" id="p_received" inputmode="numeric" value="${esc(d.received??0)}"></div>
       <div class="fl"><label>🚚 В пути, шт</label><input class="inp" id="p_transit" inputmode="numeric" value="${esc(d.transit||0)}"></div></div>
       <div class="fl"><label>Ожидаемая дата прихода</label><input class="inp" type="date" id="p_eta" value="${esc(d.eta||'')}"></div>
@@ -1440,7 +1980,8 @@ function editProduct(id){
       <div class="fl"><label>🚚 В пути, шт</label><input class="inp" id="p_transit" inputmode="numeric" value="${esc(d.transit||0)}"></div></div>
       <div class="fl"><label>Ожидаемая дата прихода</label><input class="inp" type="date" id="p_eta" value="${esc(d.eta||'')}"></div>
       <p class="hint" style="margin:-4px 0 10px;font-size:12px;color:var(--ink3)">Сейчас на складе ${s.onHand} · свободно ${s.available} · резерв ${s.reserved} · продано ${s.sold}</p>
-      <div class="fl"><label>История прихода</label><div class="hist">${(d.history||[]).length?(d.history||[]).slice().reverse().map(h=>`${fdate(h.date)} — ${h.qty>0?'+':''}${h.qty} шт${h.note?' · '+esc(h.note):''}`).join('<br>'):'—'}</div></div>`}
+      ${productDealsBlock(d)}
+      <div class="fl"><label>История движения</label><div class="hist">${historyOf(d).length?historyOf(d).slice().reverse().map(h=>`${fdate(h.date)} — ${h.qty>0?'+':''}${h.qty} шт${h.note?' · '+esc(h.note):''}${h.by?` <span class="mut">· ${esc(String(h.by).split('@')[0])}</span>`:''}`).join('<br>'):'—'}</div></div>`}
     <div class="fl"><label>Фото</label><div class="photo"><div class="pv" id="pv">${(photoDraft||safeUrl(d.photoUrl))?`<img src="${esc(photoDraft||safeUrl(d.photoUrl))}" referrerpolicy="no-referrer">`:cat(d.cat).ico}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Загрузить своё<input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
       <button type="button" class="btn sm ghost" onclick="photoDraft='';$('#p_photourl').value='';$('#pv').textContent='📷'">Убрать</button></div></div>
@@ -1454,14 +1995,44 @@ function editProduct(id){
     <button class="btn" onclick="closeModal()">Отмена</button>
     <button class="btn pri" ${ro()} onclick="saveProduct('${id||''}')">${isNew?'Добавить':'Сохранить'}</button></div>`);
 }
+const PD_GROUPS = [
+  {id:'reserve', ico:'🔒', n:'В резерве', st:['reserve','ship','sent']},
+  {id:'sold',    ico:'✅', n:'Купили', st:['sold']},
+  {id:'talk',    ico:'💬', n:'Переговоры', st:['new','talk']},
+  {id:'cancel',  ico:'✖', n:'Отменены', st:['cancel']},
+];
+function productDealsBlock(p){
+  const ds = S.deals.filter(d=>d.productId===p.id);
+  const head = `<div class="sec pd-sec"><span>Сделки по товару${ds.length?` <span class="mut" style="font-weight:500">· ${ds.length}</span>`:''}</span>${!S.readonly?`<button type="button" class="btn sm" onclick="pdNewDeal('${p.id}')">＋ Сделка</button>`:''}</div>`;
+  if(!ds.length) return head + `<p class="hint" style="margin:0 0 10px;font-size:12.5px;color:var(--ink3)">По этому товару сделок пока нет.</p>`;
+  return head + `<div class="pdeals">` + PD_GROUPS.map(g=>{
+    const list = ds.filter(d=>g.st.includes(d.status)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    if(!list.length) return '';
+    const units = list.reduce((a,d)=>a+num(d.qty),0);
+    return `<details class="pdg pdg-${g.id}"><summary><span>${g.ico} ${g.n}</span><b>${list.length}</b>${units!==list.length?`<small class="mut">${units} шт</small>`:''}<span class="pdg-sum mut">${rub(list.reduce((a,d)=>a+dealSum(d),0))}</span></summary>
+      ${list.map(d=>{ const chat=safeUrl(d.chat);
+        return `<div class="pdr"><a href="#deals" class="pdr-m" onclick="event.preventDefault();pdOpenDeal('${d.id}','${p.id}')">
+          <span class="pdr-d mut">${fdate(d.date)}</span>
+          <span class="pdr-b"><b>${esc(d.buyer||'Без имени')}</b>${g.st.length>1?` <span class="st st-${d.status}" style="cursor:inherit">${dsn(d.status)}</span>`:''}${d.shopId?' '+shopBadge(d.shopId):''}</span>
+          <span class="pdr-s">${num(d.qty)>1?num(d.qty)+' × ':''}${rub(d.price)}</span></a>
+          ${chat?`<a class="lk" href="${esc(chat)}" target="_blank" rel="noopener" title="Чат">💬</a>`:''}</div>`; }).join('')}
+    </details>`; }).join('') + `</div>`;
+}
+function pdOpenDeal(did, pid){ editDeal(did); pdBack(pid); }
+function pdNewDeal(pid){ editDeal(null, pid); pdBack(pid); }
+function pdBack(pid){
+  const h=document.querySelector('#modal .md-h'); if(!h || !S.products.some(p=>p.id===pid)) return;
+  const b=document.createElement('button'); b.type='button'; b.className='btn sm ghost'; b.textContent='← К товару';
+  b.style.marginRight='auto'; b.onclick=()=>editProduct(pid); h.insertBefore(b, h.firstChild);
+}
 function pickPhoto(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = () => { const img = new Image(); img.onload = () => {
-    const M=520, k=Math.min(1, M/Math.max(img.width,img.height));
+    const M=1200, k=Math.min(1, M/Math.max(img.width,img.height));
     const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    photoDraft = c.toDataURL('image/jpeg',0.72);
+    photoDraft = c.toDataURL('image/jpeg',0.8);
     $('#pv').innerHTML = `<img src="${photoDraft}">`;
   }; img.onerror=()=>toast('Не удалось прочитать фото'); img.src=r.result; };
   r.readAsDataURL(f);
@@ -1469,32 +2040,41 @@ function pickPhoto(inp){
 function collectListings(old){
   const out = {...((old&&old.listings)||{})};
   for(const sh of S.shops){ const u=document.getElementById('pl_url_'+sh.id); if(!u) continue;
-    const url=u.value.trim(), price=num(val('pl_price_'+sh.id));
-    if(url||price) out[sh.id]={url, price}; else delete out[sh.id]; }
+    const url=u.value.trim(), price=num(val('pl_price_'+sh.id)), vs=val('pl_views_'+sh.id), cs=val('pl_cont_'+sh.id), prev=out[sh.id]||{};
+    const l={url, price}; if(vs!==''){ l.views=num(vs); l.contacts=num(cs); l.statsAt = (num(vs)!==num(prev.views)||num(cs)!==num(prev.contacts)) ? today() : (prev.statsAt||today()); }
+    if(url||price||vs!=='') out[sh.id]=l; else delete out[sh.id]; }
   return out;
 }
 async function saveProduct(id){
   const name = val('p_name');
   if(!name){ $('#perr').textContent='Укажите название'; return; }
   const old = id ? S.products.find(x=>x.id===id) : null;
+  const pid = id||uid();
+  let photo = photoDraft||'';
+  if(isDataUrl(photo) && navigator.onLine && storageOk){
+    const btn=document.querySelector('#modal .md-f .btn.pri'); if(btn){ btn.disabled=true; btn.textContent='Загружаю фото…'; }
+    try{ photo = await uploadPhoto(pid, photo); }catch(e){ console.warn('photo upload', e); if(!isNetErr(e)) storageOk=false; }   // not uploaded: stays inline, moved later
+  }
   const received = Math.max(0, Math.round(num(val('p_received'))));
   const transit = Math.max(0, Math.round(num(val('p_transit'))));
   if(old){ const s=stockOf(old); if(received+transit < s.sold+s.reserved){ $('#perr').textContent=`На складе + в пути не может быть меньше ${s.sold+s.reserved} — столько уже продано и в резерве`; return; } }
-  const p = {...(old||{}), id: id||uid(), name, cat:val('p_cat'), size:val('p_size'), sku:val('p_sku'),
+  const p = {...(old||{}), id: pid, name, cat:val('p_cat'), size:val('p_size'), sku:val('p_sku'),
     price:num(val('p_price')), cost:num(val('p_cost')), status:val('p_status'), url: document.getElementById('p_url') ? val('p_url') : (old?.url||''),
     listings: collectListings(old),
-    retail:num(val('p_retail')), refUrl:val('p_ref'), notes:val('p_notes'), photo:photoDraft||'', photoUrl:val('p_photourl'), received, transit, eta: transit? val('p_eta') : '', updated:Date.now()};
-  if(!old){ p.created=Date.now(); p.history = [...(received?[{date:today(), qty:received, note:'🏠 начальный остаток'}]:[]), ...(transit?[{date:today(), qty:transit, note:'🚚 в пути'}]:[])]; }
-  else { const hs=[...(old.history||[])];
-    if(received !== num(old.received)) hs.push({date:today(), qty:received-num(old.received), note:'корректировка склада'});
-    if(transit !== num(old.transit)) hs.push({date:today(), qty:transit-num(old.transit), note:'корректировка «в пути»'});
-    p.history = hs.slice(-40); }
+    ...(document.getElementById('p_views') ? (val('p_views')==='' ? {views:'', contacts:''} : {views:num(val('p_views')), contacts:num(val('p_cont'))}) : {}),
+    retail:num(val('p_retail')), refUrl:val('p_ref'), notes:val('p_notes'), photo, photoUrl:val('p_photourl'), received, transit, eta: transit? val('p_eta') : '', updated:Date.now()};
+  const mv = [];
+  if(!old){ p.created=Date.now(); if(received) mv.push({qty:received, note:'🏠 начальный остаток', kind:'in'}); if(transit) mv.push({qty:transit, note:'🚚 в пути', kind:'transit'}); }
+  else { if(received !== num(old.received)) mv.push({qty:received-num(old.received), note:'корректировка склада', kind:'in'});
+    if(transit !== num(old.transit)) mv.push({qty:transit-num(old.transit), note:'корректировка «в пути»', kind:'transit'}); }
+  if(!S.movesOk) p.history = [...((old&&old.history)||[]), ...mv.map(m=>({date:today(), ...m, by:me&&me.email}))];
   closeModal();
-  try{ await writeDoc('p', p); toast(old?'Сохранено':'Товар добавлен'); }catch(e){}
+  try{ await writeDoc('p', p); await addMoves(p, mv); toast(old?'Сохранено':'Товар добавлен');
+    if(old && old.photo && old.photo!==p.photo) deletePhotoFile(old.photo); }catch(e){}
 }
 function delProduct(id){
   const n = S.deals.filter(d=>d.productId===id).length;
-  confirmBox(`Удалить товар${n?` и оставить ${n} связанн${n===1?'ую сделку':'ых сделок'} без товара`:''}? Это нельзя отменить.`, 'Удалить', async()=>{ await removeDoc('p',id); toast('Товар удалён'); });
+  confirmBox(`Удалить товар${n?` и оставить ${n} связанн${n===1?'ую сделку':'ых сделок'} без товара`:''}? Его можно будет вернуть из корзины (Настройки → Корзина).`, 'Удалить', async()=>{ await trashDoc('p',id,'Товар удалён'); });
 }
 function restock(id){
   const p = S.products.find(x=>x.id===id); if(!p) return;
@@ -1535,8 +2115,8 @@ async function doRestock(id){
   if(m==='order'){ np.transit = tr+q; if(val('r_eta')) np.eta = val('r_eta'); msg=`+${q} шт в пути`; note = '🚚 заказано'+(note?': '+note:''); }
   else if(m==='arrive'){ np.transit = tr-q; if(np.transit<=0) np.eta=''; np.received = num(p.received)+q; msg=`${q} шт приняты на склад`; note = '📦 пришло из пути'+(note?': '+note:''); }
   else { np.received = num(p.received)+q; msg=`+${q} шт на складе`; note = '🏠 на склад'+(note?': '+note:''); }
-  np.history = [...(p.history||[]), {date:today(), qty:q, note}].slice(-40);
-  closeModal(); try{ await writeDoc('p', np); toast(msg); }catch(e){}
+  if(!S.movesOk) np.history = [...(p.history||[]), {date:today(), qty:q, note, kind:m==='order'?'transit':'in', by:me&&me.email}];
+  closeModal(); try{ await writeDoc('p', np); await addMoves(np, [{qty:q, note, kind:m==='order'?'transit':'in'}]); toast(msg); }catch(e){}
 }
 
 /* ---------- deal editor ---------- */
@@ -1630,7 +2210,7 @@ async function saveDeal(id){
   if(qty<1){ $('#derr').textContent='Количество должно быть больше 0'; return; }
   if(!canTake(productId, qty, status, id)){ $('#derr').textContent='На складе недостаточно свободного товара'; return; }
   const old = id ? S.deals.find(x=>x.id===id) : null;
-  const p = S.products.find(x=>x.id===productId);
+  const p = prodAny(productId);
   const d = {...(old||{}), id:id||uid(), productId, shopId: document.getElementById('d_shop') ? val('d_shop') : (old?.shopId||''), qty, status, price:num(val('d_price')), date:val('d_date')||today(),
     delivery:val('d_deliv'), buyer:val('d_buyer'), phone:val('d_phone'), chat:val('d_chat'), profile:val('d_profile'),
     expense:num(val('d_exp')), fee: val('d_fee')==='' ? '' : num(val('d_fee')), due:val('d_due'), track:val('d_track'), note:val('d_note'), updated:Date.now()};
@@ -1645,11 +2225,11 @@ async function setDealStatus(id, status, el){
   const d = S.deals.find(x=>x.id===id); if(!d) return;
   if(!canTake(d.productId, num(d.qty), status, id)){ toast('Недостаточно свободного товара'); el.value=d.status; return; }
   const nd = {...d, status, updated:Date.now()};
-  if(status==='sold' && d.status!=='sold'){ nd.cost = num(S.products.find(p=>p.id===d.productId)?.cost); nd.soldAt = today(); if(!d.date) nd.date=today(); }
+  if(status==='sold' && d.status!=='sold'){ nd.cost = num(prodAny(d.productId)?.cost); nd.soldAt = today(); if(!d.date) nd.date=today(); }
   try{ await writeDoc('d', nd); toast(status==='sold'?'Продано — остаток обновлён':'Статус: '+dsn(status));
     if(status==='sent' && !d.track){ editDeal(id); setTimeout(()=>{ const t=$('#d_track'); if(t){ t.focus(); t.scrollIntoView({block:'center'}); } },80); } }catch(e){ el.value=d.status; }
 }
-function delDeal(id){ confirmBox('Удалить сделку? Товар вернётся в свободный остаток.', 'Удалить', async()=>{ await removeDoc('d',id); toast('Сделка удалена'); }); }
+function delDeal(id){ confirmBox('Удалить сделку? Товар вернётся в свободный остаток. Сделку можно будет вернуть из корзины.', 'Удалить', async()=>{ await trashDoc('d',id,'Сделка удалена'); }); }
 
 /* ---------- no page zoom (PC: Ctrl+wheel / Ctrl +-0, iPhone: pinch & double-tap) ---------- */
 window.addEventListener('wheel', e=>{ if(e.ctrlKey || e.metaKey) e.preventDefault(); }, {passive:false});
